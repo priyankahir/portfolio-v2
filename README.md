@@ -1,7 +1,8 @@
 # priyank.dev — portfolio
 
 Portfolio site for Priyank Baldaniya, MERN stack developer.
-Next.js 16 (App Router), TypeScript, Tailwind CSS v4, Framer Motion.
+Next.js 16 (App Router), TypeScript, Tailwind CSS v4, and a 3D hero drawn
+directly with WebGL2 (`src/components/home/scene`), without a 3D library.
 
 All content is static and lives in `src/data` — there is no CMS and no runtime
 data fetching. Every page except the contact API is prerendered at build time.
@@ -10,7 +11,6 @@ data fetching. Every page except the contact API is prerendered at build time.
 
 ```bash
 npm install
-cp .env.example .env.local   # then fill in the values
 npm run dev                  # http://localhost:3000
 ```
 
@@ -20,18 +20,31 @@ npm run lint                 # eslint, zero warnings allowed
 npx tsc --noEmit             # typecheck
 ```
 
+### Environment variables
+
+Set these in `.env.local`, and in the hosting dashboard for the live site.
+Never commit them.
+
+| Name | Needed for |
+| --- | --- |
+| `EMAIL_USER` | Gmail address that sends contact form messages |
+| `EMAIL_PASS` | Gmail **app password** for that address |
+| `NEXT_PUBLIC_SITE_URL` | The live address, if it isn't `https://priyankbaldaniya.vercel.app` |
+| `GOOGLE_SITE_VERIFICATION`, `BING_SITE_VERIFICATION` | Optional: search console verification |
+
 ## Editing content
 
 Everything a visitor reads comes from one directory. Nothing else needs touching.
 
 | File | What it holds |
 | --- | --- |
-| `src/data/profile.ts` | Name, role, tagline, bio, contact details, socials, headline stats |
+| `src/data/profile.ts` | Name, role, tagline, bio, contact details, socials |
+| `src/data/stats.ts` | Résumé page figures, counted from the content |
 | `src/data/experience.ts` | Work history (one entry per company, with its stages) and education |
 | `src/data/projects.ts` | Project case studies — each one generates `/projects/<slug>` |
 | `src/data/skills.ts` | Skill groups |
-| `src/data/approach.ts` | Working process, principles, FAQ |
-| `src/data/posts.ts` | Blog articles — each one generates `/blog/<slug>` |
+| `src/data/approach.ts` | Contact page FAQ |
+| `src/data/posts.ts` | Blog articles — each one generates `/blog/<slug>`. Text only, no code blocks. Reading times are calculated for you |
 | `src/data/navigation.ts` | Header and footer links |
 
 Total experience is never written down: it's computed from `profile.careerStart`
@@ -52,7 +65,7 @@ src/
     opengraph-image  generated social cards, one per route
     sitemap · robots · manifest · rss.xml
   components/
-    animations/      Reveal, Stagger, TypeLine, Counter
+    features/        command palette and scroll reveals
     blog/  contact/  home/  layout/  projects/  ui/
   data/              all site content (see above)
   hooks/             useScrollSpy, useScrolled, useMediaQuery, useMounted, …
@@ -61,8 +74,10 @@ src/
 ```
 
 Server Components are the default. `"use client"` appears only where there's real
-interactivity: the navbar, command palette, terminal, contact form, theme toggle
-and the four animation primitives.
+interactivity, such as the 3D hero, canvas visuals, navigation, command palette
+and contact form. Scroll reveals use one shared observer. Data files are large,
+so don't import `projects` or `posts` into browser code: pass in only what it
+needs, as `src/lib/search-index.ts` does.
 
 ## SEO
 
@@ -74,8 +89,8 @@ and the four animation primitives.
 - Semantic landmarks, skip link, visible focus rings, `prefers-reduced-motion`
   honoured globally
 
-Set `NEXT_PUBLIC_SITE_URL` before deploying — canonical URLs and the sitemap are
-built from it.
+Canonical URLs and the sitemap are built from `NEXT_PUBLIC_SITE_URL`, so set it
+before deploying to any other address.
 
 ## Contact form
 
@@ -86,7 +101,19 @@ the UI tells the visitor to email directly, so the site still works unconfigured
 
 ## Theming
 
-Light and dark are both first-class. `next-themes` follows the OS on first visit
-and stores an explicit choice after that. All colours are CSS custom properties in
-`src/app/globals.css`, mapped into Tailwind's theme — change them in one place and
-the whole site follows.
+The site is dark only. Colours are CSS custom properties in
+`src/app/globals.css`, mapped into Tailwind's theme. The colours of the 3D
+hero are set in `src/components/home/scene`. `CombPreview.tsx` draws the same
+comb straight away, and stays if WebGL isn't available.
+
+## Placeholders
+
+Text after `TODO:` and results without a measured value show in development
+only. `src/lib/placeholders.ts` hides them on the live site. Never invent a
+number to fill one in.
+
+## "EPERM: operation not permitted, rename" on Windows
+
+VS Code extensions that read files in `.next` as they change can lock them
+and break `npm run dev`. `.vscode/settings.json` keeps extensions away from
+those files, so keep it when moving the project.

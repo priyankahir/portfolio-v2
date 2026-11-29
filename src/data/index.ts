@@ -4,11 +4,12 @@
  * shape of the content layer can change without touching the UI.
  */
 
-export { profile, stats, domains } from "./profile";
-export { skillGroups, allSkills } from "./skills";
-export { experiences, currentPosition, education } from "./experience";
+export { profile } from "./profile";
+export { stats } from "./stats";
+export { skillGroups, skillLevels, allSkills } from "./skills";
+export { experiences, currentPosition, education, timeline } from "./experience";
 export { projects, featuredProjects, getProjectBySlug } from "./projects";
-export { principles, faqs } from "./approach";
+export { faqs } from "./approach";
 export { navItems, homeSectionIds, footerLinks } from "./navigation";
 export {
   posts,

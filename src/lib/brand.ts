@@ -3,7 +3,7 @@
  * the React <Logo>, the generated favicon/app icons and the OG cards.
  * Keeping it as data means the mark can't drift between those renderers.
  *
- * A bright brand-gradient tile with bold, dark round-capped letters. The two
+ * A coral tile with bold, dark round-capped letters. The two
  * letters share a baseline and cap height and sit optically centred, with a
  * clear gap between them so they stay legible down to a 16px favicon.
  */
@@ -27,7 +27,7 @@ export const LOGO_RADIUS = 8;
  * light and dark backgrounds alike, and `ink` keeps the letters crisp on it.
  */
 export const BRAND = {
-  from: "#35e08f",
-  to: "#22b8cf",
-  ink: "#04140d",
+  from: "#ff4c24",
+  to: "#ff6a3d",
+  ink: "#050505",
 } as const;

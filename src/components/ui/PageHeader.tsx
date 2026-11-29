@@ -1,13 +1,15 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Eyebrow } from "@/components/ui/Section";
 
 interface Crumb {
   name: string;
   path: string;
 }
 
-/** Shared hero band for every non-home route. */
+/**
+ * Header band for every non-home route. The h1 is the LCP element on most of
+ * these pages, so it is never animated — it paints in its final state.
+ */
 export function PageHeader({
   eyebrow,
   title,
@@ -16,22 +18,24 @@ export function PageHeader({
   children,
 }: {
   eyebrow: string;
-  title: string;
-  description?: string;
+  title: ReactNode;
+  description?: ReactNode;
   crumbs?: Crumb[];
   children?: ReactNode;
 }) {
   return (
-    <header className="relative overflow-hidden border-b border-line pt-32 pb-14 md:pt-40 md:pb-20">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-        <div className="bg-grid mask-fade-y absolute inset-0 opacity-60" />
-        <div className="absolute -top-32 left-1/2 h-[320px] w-[min(90vw,640px)] -translate-x-1/2 rounded-full bg-primary/10 blur-[110px]" />
-      </div>
-
+    <header
+      data-inspect="PageHeader"
+      className="relative border-b border-line pt-32 pb-16 md:pt-44 md:pb-24"
+    >
+      <div
+        aria-hidden="true"
+        className="bg-grid mask-fade-y pointer-events-none absolute inset-0 -z-10 opacity-70"
+      />
       <div className="container-page">
         {crumbs.length > 0 && (
-          <nav aria-label="Breadcrumb" className="mb-6">
-            <ol className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-faint">
+          <nav aria-label="Breadcrumb" className="mb-10">
+            <ol className="label flex flex-wrap items-center gap-2">
               {crumbs.map((crumb, index) => (
                 <li key={crumb.path} className="flex items-center gap-2">
                   {index > 0 && <span aria-hidden="true">/</span>}
@@ -50,19 +54,15 @@ export function PageHeader({
           </nav>
         )}
 
-        {/* CSS entrance, not <Reveal>: the h1 is the LCP element on most
-            routes and must be visible before hydration. */}
-        <div className="enter">
-          <Eyebrow className="mb-5">{eyebrow}</Eyebrow>
-          <h1 className="max-w-3xl text-4xl font-semibold leading-[1.1] tracking-tight sm:text-5xl md:text-[3.4rem]">
-            {title}
-          </h1>
-          {description && (
-            <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted md:text-lg">
-              {description}
-            </p>
-          )}
-          {children && <div className="mt-8">{children}</div>}
+        <div className="grid-12 gap-y-6">
+          <p className="label col-span-12 md:col-span-3 md:pt-4">{eyebrow}</p>
+          <div className="col-span-12 md:col-span-9">
+            <h1 className="display text-d2 text-fg">{title}</h1>
+            {description && (
+              <p className="mt-7 max-w-2xl text-lead text-muted">{description}</p>
+            )}
+            {children && <div className="mt-10">{children}</div>}
+          </div>
         </div>
       </div>
     </header>

@@ -11,16 +11,17 @@ export default function SiteError({
   reset: () => void;
 }) {
   useEffect(() => {
-    console.error("[site] unhandled error:", error);
+    // Surface the digest in dev tools without spamming production consoles.
+    if (process.env.NODE_ENV !== "production") console.error("[site] unhandled error:", error);
   }, [error]);
 
   return (
     <div className="flex flex-1 items-center justify-center px-5 py-32">
       <div className="w-full max-w-lg text-center">
-        <p className="font-mono text-xs uppercase tracking-widest text-primary">
+        <p className="label text-primary">
           Unexpected error
         </p>
-        <h1 className="mt-5 text-3xl font-semibold tracking-tight sm:text-4xl">
+        <h1 className="display mt-5 text-d3 text-fg">
           Something broke on this page
         </h1>
         <p className="mt-4 text-muted">
@@ -37,13 +38,13 @@ export default function SiteError({
           <button
             type="button"
             onClick={reset}
-            className="inline-flex h-11 items-center rounded-lg bg-primary px-5 text-sm font-medium text-on-primary transition-all hover:brightness-110"
+            className="inline-flex h-11 items-center rounded-full border border-primary-fill bg-primary-fill px-5 text-small font-medium text-on-primary hover:brightness-[1.06] light:border-fg/20"
           >
             Try again
           </button>
           <Link
             href="/"
-            className="inline-flex h-11 items-center rounded-lg border border-line bg-surface px-5 text-sm font-medium transition-colors hover:border-line-strong"
+            className="inline-flex h-11 items-center rounded-full border border-line-strong px-5 text-small font-medium text-fg transition-colors hover:bg-surface"
           >
             Back to home
           </Link>

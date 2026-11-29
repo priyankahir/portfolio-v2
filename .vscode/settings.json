@@ -1,0 +1,16 @@
+{
+  // On Windows, extensions that read Next.js's generated files as they change
+  // lock them, and `npm run dev` fails with "EPERM: operation not permitted,
+  // rename". These settings keep extensions away from those files. The
+  // generated route types (.next/types, .next/dev/types) are still watched.
+  "files.watcherExclude": {
+    "**/.next*/{server,static,cache,build}/**": true,
+    "**/.next*/dev/{server,static,cache,build,logs}/**": true
+  },
+  "search.exclude": {
+    "**/.next*": true
+  },
+
+  // Used by the Auto Import extensions: only scan this project's own code.
+  "autoimport.filesToScan": "src/**/*.{ts,tsx}"
+}

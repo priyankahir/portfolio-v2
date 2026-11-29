@@ -39,3 +39,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# design reference only: another developer's code, not for publishing
+/reference/
+
+# local verification builds
+/.next-verify/
+/.next-dev2/
+/.next-check/

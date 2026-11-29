@@ -51,6 +51,41 @@ export const experiences: Experience[] = [
   },
 ];
 
+/**
+ * The career timeline on the home page: intern → developer → current scope.
+ * Dates are ISO months; `null` means "now". Copy is drawn from the positions
+ * and highlights above — keep the two in sync.
+ */
+export const timeline: {
+  date: string | null;
+  title: string;
+  kind: string;
+  body: string;
+  tags: string[];
+}[] = [
+  {
+    date: "2025-01",
+    title: "Web Developer Intern",
+    kind: "Internship · Vivansh Infotech LLP",
+    body: "Started on the frontend: responsive React and Tailwind CSS interfaces built from Figma, REST API integration, and form validation that catches problems before they reach the server.",
+    tags: ["React.js", "Tailwind CSS", "Figma → code", "REST APIs"],
+  },
+  {
+    date: "2025-04",
+    title: "Web Developer",
+    kind: "Full-time · Vivansh Infotech LLP",
+    body: "Moved to full-time and full stack: Express APIs with JWT auth and role-based access, Mongoose schemas, and features across EHS, franchise, stock and assessment products.",
+    tags: ["Node.js", "Express.js", "MongoDB", "TypeScript"],
+  },
+  {
+    date: null,
+    title: "Current scope",
+    kind: "Six products in production",
+    body: "Own features end to end, from the schema to the screen: Stripe and Razorpay payments, Socket.IO live support, a Claude API assistant with RAG, and performance and SEO work on the frontends.",
+    tags: ["Payments", "Socket.IO", "Claude API", "Core Web Vitals"],
+  },
+];
+
 /** The current company and title, for summaries that only need one line. */
 export const currentPosition = {
   company: experiences[0].company,

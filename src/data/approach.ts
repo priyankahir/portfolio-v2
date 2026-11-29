@@ -1,43 +1,4 @@
-import type { FaqItem, Principle } from "@/types";
-
-export const principles: Principle[] = [
-  {
-    id: "readable",
-    title: "Readable beats clever",
-    body: "The next person to open this file is the real audience. A clever one-liner that costs ten minutes of comprehension is a net loss.",
-    icon: "BookOpen",
-  },
-  {
-    id: "types",
-    title: "Types are documentation that runs",
-    body: "Strict TypeScript and validated API boundaries catch a whole class of bugs that would otherwise surface in QA. `any` is a decision to debug later.",
-    icon: "ShieldCheck",
-  },
-  {
-    id: "render",
-    title: "Render cost is a feature",
-    body: "Every state update has a blast radius. Knowing which components re-render — and why — is the difference between a smooth table and a janky one.",
-    icon: "Gauge",
-  },
-  {
-    id: "a11y",
-    title: "Accessible by construction",
-    body: "Semantic elements, focus order and keyboard paths are decided while building, not retrofitted after an audit flags them.",
-    icon: "Accessibility",
-  },
-  {
-    id: "ai",
-    title: "AI is a product problem",
-    body: "Model quality is only half of it. Grounding answers in real documents, handling latency, and giving users a path to a human when the answer is wrong — that's engineering work on both sides of the API.",
-    icon: "Sparkles",
-  },
-  {
-    id: "ship",
-    title: "Shipped beats perfect",
-    body: "Scope down, ship the vertical slice, learn from real usage. Perfection in a branch helps nobody.",
-    icon: "Rocket",
-  },
-];
+import type { FaqItem } from "@/types";
 
 /**
  * Answers state dates, never durations — total experience is computed at

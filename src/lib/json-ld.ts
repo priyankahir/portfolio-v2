@@ -1,6 +1,7 @@
 import type { FaqItem, Post, Project } from "@/types";
 import { currentPosition, education, experiences } from "@/data/experience";
 import { allSkills } from "@/data/skills";
+import { countWords } from "@/lib/notes";
 import { profile } from "@/data/profile";
 import { absoluteUrl, siteConfig, siteUrl } from "@/lib/site";
 
@@ -92,7 +93,7 @@ export function profilePageSchema() {
 
 /**
  * Shared shape for single-purpose pages that are about the person:
- * AboutPage (/about), ContactPage (/contact) and ProfilePage (/resume).
+ * ContactPage (/contact) and ProfilePage (/resume).
  */
 function personPageSchema(type: string, path: string, name: string, description: string) {
   const url = absoluteUrl(path);
@@ -107,16 +108,6 @@ function personPageSchema(type: string, path: string, name: string, description:
     about: { "@id": PERSON_ID },
     mainEntity: { "@id": PERSON_ID },
   };
-}
-
-/** AboutPage node for /about. */
-export function aboutPageSchema() {
-  return personPageSchema(
-    "AboutPage",
-    "/about",
-    `About ${profile.name}`,
-    `Background, experience and working approach of ${profile.name}, ${profile.role} in ${profile.location}.`
-  );
 }
 
 /** ContactPage node for /contact. */
@@ -179,7 +170,7 @@ export function blogPostingSchema(post: Post) {
     keywords: post.tags.join(", "),
     articleSection: post.category,
     inLanguage: siteConfig.language,
-    wordCount: estimateWordCount(post),
+    wordCount: countWords(post.body),
     timeRequired: `PT${post.readingMinutes}M`,
     // Per-route OG images carry a build hash, so reference the stable root card.
     image: absoluteUrl("/opengraph-image"),
@@ -263,20 +254,3 @@ export function jsonLdGraph(...nodes: object[]) {
   };
 }
 
-function estimateWordCount(post: Post): number {
-  return post.body.reduce((total, block) => {
-    switch (block.type) {
-      case "paragraph":
-      case "heading":
-      case "quote":
-      case "callout":
-        return total + block.text.split(/\s+/).length;
-      case "list":
-        return total + block.items.join(" ").split(/\s+/).length;
-      case "code":
-        return total + block.code.split(/\s+/).length;
-      default:
-        return total;
-    }
-  }, 0);
-}

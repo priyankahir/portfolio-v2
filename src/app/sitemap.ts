@@ -14,7 +14,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const staticRoutes: MetadataRoute.Sitemap = (
     [
       { path: "/", priority: 1, changeFrequency: "weekly" },
-      { path: "/about", priority: 0.9, changeFrequency: "monthly" },
       { path: "/projects", priority: 0.9, changeFrequency: "monthly" },
       { path: "/blog", priority: 0.8, changeFrequency: "weekly" },
       { path: "/resume", priority: 0.8, changeFrequency: "monthly" },

@@ -1,35 +1,36 @@
-import { ArrowLeft, ArrowRight, Check } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Reveal } from "@/components/animations/Reveal";
-import { ProjectCard } from "@/components/projects/ProjectCard";
+import { ViewTransition } from "react";
+import { CaseSection, MetricSlot, TodoText } from "@/components/projects/CaseStudy";
+import { LinkButton } from "@/components/ui/Button";
 import { JsonLd } from "@/components/ui/JsonLd";
-import { PageHeader } from "@/components/ui/PageHeader";
-import { Section } from "@/components/ui/Section";
-import { TagList } from "@/components/ui/Tag";
+import { Tag, TagList } from "@/components/ui/Tag";
+import { getPostBySlug } from "@/data/posts";
 import { getProjectBySlug, projects } from "@/data/projects";
 import { breadcrumbSchema, jsonLdGraph, projectSchema } from "@/lib/json-ld";
 import { buildMetadata } from "@/lib/seo";
+import { cn } from "@/lib/utils";
 
 type Params = { params: Promise<{ slug: string }> };
 
-/** Statically render every case study at build time. */
+/** Every case study is statically generated at build time. */
 export function generateStaticParams() {
   return projects.map((project) => ({ slug: project.slug }));
 }
 
+export const dynamicParams = false;
+
 export async function generateMetadata({ params }: Params) {
   const { slug } = await params;
   const project = getProjectBySlug(slug);
-
-  if (!project) {
-    return buildMetadata({ title: "Project not found", noIndex: true });
-  }
+  if (!project) return buildMetadata({ title: "Project not found", noIndex: true });
 
   return buildMetadata({
     title: `${project.title} — Case Study`,
     description: project.summary,
     path: `/projects/${project.slug}`,
+    type: "article",
     keywords: [...project.stack, project.domain, `${project.title} case study`],
     hasOwnOgImage: true,
   });
@@ -38,175 +39,232 @@ export async function generateMetadata({ params }: Params) {
 export default async function ProjectPage({ params }: Params) {
   const { slug } = await params;
   const project = getProjectBySlug(slug);
-
   if (!project) notFound();
 
   const index = projects.findIndex((entry) => entry.slug === project.slug);
-  // Two following case studies, wrapping around the list.
-  const related = [1, 2].map((offset) => projects[(index + offset) % projects.length]);
+  const previous = projects[(index - 1 + projects.length) % projects.length];
+  const next = projects[(index + 1) % projects.length];
+  const isAi = project.domain.includes("AI");
+
+  const crumbs = [
+    { name: "Home", path: "/" },
+    { name: "Case studies", path: "/projects" },
+    { name: project.title, path: `/projects/${project.slug}` },
+  ];
 
   return (
-    <>
-      <JsonLd
-        data={jsonLdGraph(
-          projectSchema(project),
-          breadcrumbSchema([
-            { name: "Home", path: "/" },
-            { name: "Projects", path: "/projects" },
-            { name: project.title, path: `/projects/${project.slug}` },
-          ])
-        )}
-      />
+    <article>
+      <JsonLd data={jsonLdGraph(projectSchema(project), breadcrumbSchema(crumbs))} />
 
-      <PageHeader
-        eyebrow={`Case study · ${project.domain}`}
-        title={project.title}
-        description={project.summary}
-        crumbs={[
-          { name: "Home", path: "/" },
-          { name: "Projects", path: "/projects" },
-          { name: project.title, path: `/projects/${project.slug}` },
-        ]}
-      >
-        <dl className="grid gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
-          <Meta label="Domain" value={project.domain} />
-          <Meta label="Year" value={project.year} />
-          <Meta label="Status" value={project.status} />
-          <Meta label="My role" value={project.role} />
-        </dl>
-      </PageHeader>
-
-      <Section>
-
-        <div className="grid gap-12 lg:grid-cols-[1.6fr_1fr] lg:gap-16">
-          <div className="space-y-12">
-            <Reveal>
-              <h2 className="font-mono text-xs uppercase tracking-widest text-primary">
-                The problem
-              </h2>
-              <p className="mt-4 text-[1.0625rem] leading-[1.8] text-muted">
-                {project.problem}
-              </p>
-            </Reveal>
-
-            <Reveal>
-              <h2 className="font-mono text-xs uppercase tracking-widest text-primary">
-                What I built
-              </h2>
-              <ul className="mt-5 space-y-4">
-                {project.approach.map((item) => (
-                  <li key={item} className="flex gap-3">
-                    <Check
-                      className="mt-1.5 h-4 w-4 shrink-0 text-primary"
-                      aria-hidden="true"
-                    />
-                    <span className="text-[1.0625rem] leading-[1.75] text-muted">
-                      {item}
+      {/* ---- Header: asymmetric — title across 9 columns, facts in a 3-column rail ---- */}
+      <header data-inspect="CaseStudyHeader" className="relative border-b border-line pt-28 pb-14 md:pt-40 md:pb-20">
+        <div aria-hidden="true" className="bg-grid mask-fade-y pointer-events-none absolute inset-0 -z-10 opacity-70" />
+        <div className="container-page">
+          <nav aria-label="Breadcrumb" className="mb-10">
+            <ol className="label flex flex-wrap items-center gap-2">
+              {crumbs.map((crumb, position) => (
+                <li key={crumb.path} className="flex items-center gap-2">
+                  {position > 0 && <span aria-hidden="true">/</span>}
+                  {position === crumbs.length - 1 ? (
+                    <span aria-current="page" className="text-muted">
+                      {crumb.name}
                     </span>
-                  </li>
-                ))}
-              </ul>
-            </Reveal>
+                  ) : (
+                    <Link href={crumb.path} className="hover:text-primary">
+                      {crumb.name}
+                    </Link>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </nav>
 
-            <Reveal>
-              <h2 className="font-mono text-xs uppercase tracking-widest text-primary">
-                Outcome
-              </h2>
-              <p className="mt-4 border-l-2 border-line-strong pl-5 text-[1.0625rem] leading-[1.8] text-fg">
-                {project.outcome}
+          <div className="grid-12 gap-y-10">
+            <div className="col-span-12 lg:col-span-9">
+              <p className="label">
+                Case study <span className="text-primary">{String(index + 1).padStart(2, "0")}</span> of{" "}
+                {String(projects.length).padStart(2, "0")} · {project.domain}
               </p>
-            </Reveal>
-          </div>
-
-          <Reveal direction="left" delay={0.1} className="space-y-4">
-            <div className="panel p-6">
-              <h2 className="font-mono text-[11px] uppercase tracking-widest text-faint">
-                Stack
-              </h2>
-              <TagList items={project.stack} className="mt-4" />
+              <h1 className="display mt-6 text-[clamp(2.25rem,0.9rem+7.4vw,9.5rem)] leading-[0.9] text-fg [overflow-wrap:anywhere]">
+                <ViewTransition name={`project-title-${project.slug}`}>
+                  <span className="inline-block">{project.title}</span>
+                </ViewTransition>
+              </h1>
+              <p className="mt-8 max-w-3xl text-lead text-muted">{project.summary}</p>
             </div>
 
-            <dl className="panel divide-y divide-line">
-              {project.metrics.map((metric) => (
-                <div key={metric.label} className="p-5">
-                  <dt className="font-mono text-[10px] uppercase tracking-widest text-faint">
-                    {metric.label}
-                  </dt>
-                  <dd className="mt-1 text-sm text-fg">{metric.value}</dd>
-                </div>
+            <dl className="col-span-12 grid grid-cols-2 gap-x-6 gap-y-5 self-end border-t border-line pt-6 lg:col-span-3 lg:grid-cols-1 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6">
+              <div>
+                <dt className="label">Role</dt>
+                <dd className="mt-1.5 text-small text-fg">
+                  <TodoText>{project.role}</TodoText>
+                </dd>
+              </div>
+              <div>
+                <dt className="label">Year</dt>
+                <dd className="mt-1.5 text-small text-fg">{project.year}</dd>
+              </div>
+              <div>
+                <dt className="label">Status</dt>
+                <dd className="mt-1.5">
+                  <Tag tone={isAi ? "ai" : "primary"}>{project.status}</Tag>
+                </dd>
+              </div>
+              <div>
+                <dt className="label">Built with</dt>
+                <dd className="mt-1.5 text-small text-fg">{project.stack.slice(0, 3).join(", ")}</dd>
+              </div>
+            </dl>
+          </div>
+
+          {project.draft && (
+            <p className="mt-10 rounded-lg border border-dashed border-ai/50 bg-ai-soft px-4 py-3 font-mono text-xs text-ai">
+              Draft case study: sections marked TODO are waiting on details from the owner.
+            </p>
+          )}
+        </div>
+      </header>
+
+      <div className="container-page pb-8">
+        <CaseSection number={1} title="Problem" id="problem" reveal={false}>
+          <p className="display max-w-4xl text-[clamp(1.5rem,1.15rem+1.3vw,2.375rem)] leading-[1.2] text-fg">
+            {project.problem}
+          </p>
+        </CaseSection>
+
+        <CaseSection number={2} title="My role" id="role">
+          <p className="font-mono text-xs text-primary">
+            <TodoText>{project.role}</TodoText>
+          </p>
+          <ol className="mt-8 grid gap-x-10 gap-y-6 md:grid-cols-2">
+            {project.approach.map((item, position) => (
+              <li key={item} className="flex gap-4">
+                <span aria-hidden="true" className="font-mono text-[11px] leading-7 text-faint">
+                  {String(position + 1).padStart(2, "0")}
+                </span>
+                <p className="text-body text-muted">
+                  <TodoText>{item}</TodoText>
+                </p>
+              </li>
+            ))}
+          </ol>
+        </CaseSection>
+
+        <CaseSection number={3} title="Constraints" id="constraints">
+          <ul
+            className={cn(
+              "grid gap-px overflow-hidden rounded-xl border border-line bg-line",
+              project.constraints.length === 2 && "md:grid-cols-2",
+              project.constraints.length > 2 && "md:grid-cols-3"
+            )}
+          >
+            {project.constraints.map((constraint) => (
+              <li key={constraint} className="bg-bg p-6 text-small text-fg">
+                <TodoText>{constraint}</TodoText>
+              </li>
+            ))}
+          </ul>
+        </CaseSection>
+
+        <CaseSection number={4} title="Key decisions" id="decisions">
+          <ol className="grid gap-4 md:grid-cols-2">
+            {project.decisions.map((decision, position) => {
+              const post = decision.postSlug ? getPostBySlug(decision.postSlug) : undefined;
+              return (
+                <li key={decision.title} className="panel flex flex-col p-6 md:p-7">
+                  <div className="flex items-center justify-between gap-3">
+                    <Tag tone={decision.tag === "AI" ? "ai" : "primary"}>{decision.tag}</Tag>
+                    <span aria-hidden="true" className="font-mono text-[11px] text-faint">
+                      {String(position + 1).padStart(2, "0")}
+                    </span>
+                  </div>
+                  <h3 className="mt-5 text-h3 font-medium text-fg">{decision.title}</h3>
+                  <p className="mt-3 flex-1 text-small text-muted">
+                    <TodoText>{decision.body}</TodoText>
+                  </p>
+                  {post && (
+                    <Link
+                      href={`/blog/${post.slug}`}
+                      className="group mt-6 inline-flex items-center gap-1.5 font-mono text-[11px] text-primary"
+                    >
+                      <span className="link-underline">Deep dive: {post.title}</span>
+                      <ArrowUpRight className="h-3 w-3 shrink-0" aria-hidden="true" />
+                    </Link>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+        </CaseSection>
+
+        <CaseSection number={5} title="Outcome" id="outcome">
+          <p className="max-w-3xl text-lead text-fg">
+            <TodoText>{project.outcome}</TodoText>
+          </p>
+          {project.impact.length > 0 && (
+            <dl className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {project.impact.map((metric) => (
+                <MetricSlot key={metric.label} metric={metric} />
               ))}
             </dl>
+          )}
+          <dl className="mt-10 grid gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-3">
+            {project.metrics.map((metric) => (
+              <div key={metric.label} className="bg-bg p-5">
+                <dt className="label">{metric.label}</dt>
+                <dd className="mt-2 text-small text-fg">{metric.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </CaseSection>
 
+        <CaseSection number={6} title="Stack" id="stack">
+          <TagList items={project.stack} />
+        </CaseSection>
+      </div>
 
-            <div className="panel p-6">
-              <p className="text-sm leading-relaxed text-muted">
-                Want the detail behind any of this — architecture decisions, trade-offs,
-                what I&apos;d do differently?
-              </p>
-              <Link
-                href="/contact"
-                className="group mt-4 inline-flex items-center gap-2 font-mono text-sm text-primary"
-              >
-                Ask me directly
-                <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-              </Link>
-            </div>
-          </Reveal>
-        </div>
-      </Section>
-
-      <Section tinted>
-        <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
-          <h2 className="text-2xl font-semibold">More case studies</h2>
-          <Link
-            href="/projects"
-            className="group inline-flex items-center gap-2 font-mono text-sm text-muted transition-colors hover:text-primary"
-          >
-            <ArrowLeft className="h-4 w-4 transition-transform duration-300 group-hover:-translate-x-1" />
-            All projects
-          </Link>
-        </div>
-
-        <div className="grid gap-4 lg:grid-cols-2">
-          {related.map((entry, position) => (
-            <ProjectCard
-              key={entry.id}
-              project={entry}
-              index={projects.findIndex((item) => item.id === entry.id)}
-              titleAs="h3"
-              className={position === 1 ? "hidden lg:flex" : undefined}
-            />
+      {/* ---- Next / previous ---- */}
+      <nav aria-label="More case studies" className="border-t border-line">
+        <div className="container-page grid md:grid-cols-2">
+          {[
+            { project: previous, label: "Previous", Icon: ArrowLeft },
+            { project: next, label: "Next", Icon: ArrowRight },
+          ].map(({ project: entry, label, Icon }, position) => (
+            <Link
+              key={label}
+              href={`/projects/${entry.slug}`}
+              className={
+                "group flex flex-col gap-3 py-10 transition-colors hover:text-primary md:py-14 " +
+                (position === 1 ? "border-t border-line md:items-end md:border-t-0 md:border-l md:pl-10 md:text-right" : "md:pr-10")
+              }
+            >
+              <span className="label flex items-center gap-2">
+                {position === 0 && <Icon className="h-3.5 w-3.5" aria-hidden="true" />}
+                {label}
+                {position === 1 && <Icon className="h-3.5 w-3.5" aria-hidden="true" />}
+              </span>
+              <span className="display text-d3 text-fg group-hover:text-primary">{entry.title}</span>
+              <span className="font-mono text-[11px] text-faint">{entry.domain}</span>
+            </Link>
           ))}
         </div>
+      </nav>
 
-        <div className="panel mt-10 flex flex-col items-start gap-5 p-7 sm:flex-row sm:items-center sm:justify-between">
+      <section aria-labelledby="case-cta" className="border-t border-line bg-bg-subtle">
+        <div className="container-page flex flex-col items-start gap-6 py-14 md:flex-row md:items-center md:justify-between">
           <div>
-            <h3 className="text-lg font-semibold">Hiring a MERN stack developer?</h3>
-            <p className="mt-1.5 text-sm text-muted">
-              I&apos;m open to MERN and full stack roles and happy to walk through this
-              work in more detail.
+            <h2 id="case-cta" className="display text-d3 text-fg">
+              Want the detail behind this?
+            </h2>
+            <p className="mt-2 text-small text-muted">
+              Happy to walk through the trade-offs, and what I&apos;d do differently, in an interview.
             </p>
           </div>
-          <Link
-            href="/contact"
-            className="group inline-flex h-11 shrink-0 items-center gap-2 rounded-lg bg-primary px-5 text-sm font-medium text-on-primary transition-all hover:brightness-110"
-          >
-            Get in touch
-            <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-          </Link>
+          <LinkButton href="/contact" size="lg">
+            Get in touch <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </LinkButton>
         </div>
-      </Section>
-    </>
-  );
-}
-
-function Meta({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="bg-bg p-4">
-      <dt className="font-mono text-[10px] uppercase tracking-widest text-faint">
-        {label}
-      </dt>
-      <dd className="mt-1 text-sm text-fg">{value}</dd>
-    </div>
+      </section>
+    </article>
   );
 }

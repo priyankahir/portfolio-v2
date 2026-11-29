@@ -1,10 +1,22 @@
 import { type ClassValue, clsx } from "clsx";
-import { twMerge } from "tailwind-merge";
+import { extendTailwindMerge } from "tailwind-merge";
+
+/**
+ * tailwind-merge must know the custom type scale from globals.css. Without
+ * this it reads `text-body` / `text-small` as colours and silently drops a
+ * real colour class like `text-on-primary` that appears before it.
+ */
+const twMerge = extendTailwindMerge({
+  extend: {
+    classGroups: {
+      "font-size": [{ text: ["label", "small", "body", "lead", "h3", "d1", "d2", "d3"] }],
+    },
+  },
+});
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
-
 /** "2025-04" -> "Apr 2025" */
 export function formatMonth(value: string): string {
   const [year, month] = value.split("-").map(Number);

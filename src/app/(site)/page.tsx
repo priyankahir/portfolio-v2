@@ -1,48 +1,34 @@
-import { About } from "@/components/home/About";
-import { AiSpotlight } from "@/components/home/AiSpotlight";
-import { Architecture } from "@/components/home/Architecture";
-import { Contact } from "@/components/home/Contact";
-import { Experience } from "@/components/home/Experience";
+import { AiNative } from "@/components/home/AiNative";
+import { BeforeAfter } from "@/components/home/BeforeAfter";
 import { Hero } from "@/components/home/Hero";
+import { Journey } from "@/components/home/Journey";
+import { Principles } from "@/components/home/Principles";
+import { Process } from "@/components/home/Process";
 import { Skills } from "@/components/home/Skills";
-import { Stats } from "@/components/home/Stats";
-import { Terminal } from "@/components/home/Terminal";
 import { Work } from "@/components/home/Work";
-import { Writing } from "@/components/home/Writing";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { featuredProjects } from "@/data/projects";
-import { jsonLdGraph, profilePageSchema, projectListSchema } from "@/lib/json-ld";
 import { getExperience } from "@/lib/experience";
+import { jsonLdGraph, profilePageSchema, projectListSchema } from "@/lib/json-ld";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata = buildMetadata({ path: "/", type: "profile" });
 
-/**
- * Section order is deliberate: proof first (projects), then the context that
- * explains it (numbers, experience, stack), then everything else. Keep
- * `homeSectionIds` in `src/data/navigation.ts` in the same order.
- */
+/** Nine chapters; [ 09 / 09 ] Contact is the site-wide coral footer. */
 export default function HomePage() {
+  const experience = getExperience().label;
+
   return (
     <>
-      <JsonLd
-        data={jsonLdGraph(
-          profilePageSchema(),
-          projectListSchema(featuredProjects)
-        )}
-      />
-
-      <Hero />
-      <Work />
-      <Stats />
-      <Experience />
+      <JsonLd data={jsonLdGraph(profilePageSchema(), projectListSchema(featuredProjects))} />
+      <Hero experience={experience} />
       <Skills />
-      <Architecture />
-      <AiSpotlight />
-      <About />
-      <Writing />
-      <Terminal experience={getExperience().label} />
-      <Contact />
+      <Journey experience={experience} />
+      <Work />
+      <BeforeAfter />
+      <AiNative />
+      <Process />
+      <Principles />
     </>
   );
 }

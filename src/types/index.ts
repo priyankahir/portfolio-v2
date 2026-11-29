@@ -57,7 +57,11 @@ export interface Stat {
   hint: string;
 }
 
-export type SkillLevel = "core" | "strong" | "working";
+/**
+ * How often a skill is used — not a self-rated score.
+ * daily = Daily driver · comfortable = Comfortable · working = Working knowledge
+ */
+export type SkillLevel = "daily" | "comfortable" | "working";
 
 export interface Skill {
   name: string;
@@ -67,9 +71,6 @@ export interface Skill {
 export interface SkillGroup {
   id: string;
   title: string;
-  /** Terminal-style command shown above the group */
-  command: string;
-  icon: IconName;
   description: string;
   skills: Skill[];
 }
@@ -106,6 +107,58 @@ export interface ProjectMetric {
   value: string;
 }
 
+/**
+ * A measured outcome. `value` stays undefined until there is a real number —
+ * until then it shows as `[METRIC: TODO]` in development only. Never estimate.
+ */
+export interface ImpactMetric {
+  label: string;
+  value?: string;
+}
+
+export type DecisionTag =
+  | "Caching"
+  | "State"
+  | "UI states"
+  | "API"
+  | "Data"
+  | "Real-time"
+  | "Payments"
+  | "Access"
+  | "Rendering"
+  | "Performance"
+  | "AI";
+
+export interface Decision {
+  tag: DecisionTag;
+  title: string;
+  body: string;
+  /** Article on this site that goes deeper, if one exists. */
+  postSlug?: string;
+}
+
+export interface ArchNode {
+  id: string;
+  label: string;
+  /** Second line in the diagram, e.g. the technology. */
+  detail?: string;
+  tone?: "default" | "accent" | "ai";
+}
+
+export interface ArchLane {
+  label: string;
+  nodes: ArchNode[];
+}
+
+/** Left-to-right architecture diagram, rendered as server-side SVG. */
+export interface Architecture {
+  lanes: ArchLane[];
+  /** [fromId, toId, optional edge label] */
+  edges: [string, string, string?][];
+  /** One sentence describing the flow — doubles as the SVG <desc>. */
+  caption: string;
+}
+
 export interface Project {
   id: string;
   slug: string;
@@ -118,15 +171,22 @@ export interface Project {
   featured: boolean;
   /** One-liner used on cards and meta descriptions */
   summary: string;
-  /** Case-study body */
+  /** Case study: Problem → My role → Constraints → Architecture → Decisions → Outcome → Stack */
   problem: string;
-  approach: string[];
-  outcome: string;
-  metrics: ProjectMetric[];
-  stack: string[];
   role: string;
-  /** Accent hue (0–360) used for the card gradient */
-  hue: number;
+  /** What I personally built — the "My role" list. */
+  approach: string[];
+  constraints: string[];
+  architecture: Architecture;
+  decisions: Decision[];
+  outcome: string;
+  /** Qualitative facts shown on the card ("Stripe + Razorpay"). */
+  metrics: ProjectMetric[];
+  /** Measured results. Unfilled ones show in development only. */
+  impact: ImpactMetric[];
+  stack: string[];
+  /** True while the case study still has owner-supplied TODO sections. */
+  draft?: boolean;
 }
 
 export interface Education {
@@ -156,7 +216,6 @@ export type PostBlock =
   | { type: "paragraph"; text: string }
   | { type: "heading"; level: 2 | 3; text: string }
   | { type: "list"; ordered?: boolean; items: string[] }
-  | { type: "code"; language: string; code: string; caption?: string }
   | { type: "callout"; tone: "info" | "warn" | "tip"; text: string }
   | { type: "quote"; text: string; cite?: string };
 
@@ -169,6 +228,7 @@ export interface Post {
   updatedAt?: string;
   category: string;
   tags: string[];
+  /** Worked out from the body in data/posts.ts. */
   readingMinutes: number;
   featured: boolean;
   body: PostBlock[];

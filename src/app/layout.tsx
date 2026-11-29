@@ -1,28 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { siteConfig } from "@/lib/site";
 import { buildMetadata } from "@/lib/seo";
 
-const inter = Inter({
+/* Two families, self-hosted by next/font: Geist for everything from body to
+   the giant hero words, Geist Mono for the bracketed labels. */
+const geist = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
+const geistMono = Geist_Mono({
   subsets: ["latin"],
-  variable: "--font-inter",
+  variable: "--font-geist-mono",
   display: "swap",
-});
-
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  variable: "--font-space-grotesk",
-  display: "swap",
-});
-
-// Mono is only used for small labels, never for the LCP text, so it isn't
-// preloaded: it stays off the critical path and swaps in when it arrives.
-const jetBrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-jetbrains-mono",
-  display: "swap",
-  preload: false,
 });
 
 export const metadata: Metadata = buildMetadata();
@@ -30,26 +17,27 @@ export const metadata: Metadata = buildMetadata();
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: siteConfig.themeColor.light },
-    { media: "(prefers-color-scheme: dark)", color: siteConfig.themeColor.dark },
-  ],
-  colorScheme: "dark light",
+  themeColor: "#050505",
+  colorScheme: "dark",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{ children: React.ReactNode }>) {
+/* `js` enables scroll-reveal CSS before first paint; a 4s watchdog removes it
+   if the client island never boots, so content can't stay hidden. */
+const BOOT_SCRIPT = `(function(d){d.classList.add("js");setTimeout(function(){if(!d.hasAttribute("data-enhanced"))d.classList.remove("js")},4000)})(document.documentElement)`;
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html
       lang="en"
-      // next-themes writes the theme class here before hydration.
+      // Tells Next to jump (not glide) on route changes; anchors still scroll smoothly.
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
-      className={`${inter.variable} ${spaceGrotesk.variable} ${jetBrainsMono.variable}`}
+      className={`${geist.variable} ${geistMono.variable}`}
     >
-      <body className="flex min-h-screen flex-col bg-bg text-fg antialiased">
-        {children}
-      </body>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
+      </head>
+      <body className="flex min-h-screen flex-col bg-bg text-fg antialiased">{children}</body>
     </html>
   );
 }

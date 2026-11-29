@@ -6,11 +6,13 @@ import {
   profile,
   projects,
   skillGroups,
+  skillLevels,
   sortedPosts,
 } from "@/data";
 import { getExperience } from "@/lib/experience";
 import { absoluteUrl, siteConfig } from "@/lib/site";
 import { formatDateRange, formatMonth } from "@/lib/utils";
+import type { PostBlock } from "@/types";
 
 /**
  * Builders for /llms.txt and /llms-full.txt (https://llmstxt.org).
@@ -24,7 +26,7 @@ const link = (title: string, path: string, description?: string) =>
 const coreSkills = Array.from(
   new Set(
     skillGroups.flatMap((group) =>
-      group.skills.filter((skill) => skill.level === "core").map((skill) => skill.name)
+      group.skills.filter((skill) => skill.level === "daily").map((skill) => skill.name)
     )
   )
 );
@@ -46,8 +48,8 @@ function keyFacts(): string[] {
 }
 
 const sitePages = () => [
-  link("Home", "/", `Overview of ${profile.name}'s work, featured projects and FAQs`),
-  link("About", "/about", "Background, experience timeline, skills and working principles"),
+  link("Home", "/", `Overview of ${profile.name}'s work, experience timeline, skills and writing`),
+  link("Case studies", "/projects", "Problem, role, constraints, key decisions and outcome for six products"),
   link("Resume", "/resume", "Experience, education and skills on one page"),
   link("Resume (PDF)", profile.resumePath, "Downloadable resume"),
   link("Contact", "/contact", "Email, WhatsApp and contact form"),
@@ -84,13 +86,30 @@ export function buildLlmsTxt(): string {
     "",
     "## Optional",
     "",
-    link("Full profile for LLMs", "/llms-full.txt", "Complete experience, case studies, skills and FAQs as markdown"),
+    link("Full profile for LLMs", "/llms-full.txt", "Complete experience, case studies, skills, FAQs and every article as markdown"),
     link("RSS feed", "/rss.xml", "Blog feed"),
     "",
   ].join("\n");
 }
 
-/** The whole profile as clean markdown, for assistants that want full context. */
+/** An article's blocks as markdown. Its headings sit below the article's own. */
+function toMarkdown(body: PostBlock[]): string[] {
+  return body.flatMap((block) => {
+    switch (block.type) {
+      case "heading":
+        return [`${"#".repeat(block.level + 2)} ${block.text}`, ""];
+      case "list":
+        return [...block.items.map((item, i) => `${block.ordered ? `${i + 1}.` : "-"} ${item}`), ""];
+      case "callout":
+      case "quote":
+        return [`> ${block.text}`, ""];
+      case "paragraph":
+        return [block.text, ""];
+    }
+  });
+}
+
+/** The whole profile and every article as markdown, for assistants that want full context. */
 export function buildLlmsFullTxt(): string {
   const sections: string[] = [
     `# ${profile.name} — ${profile.role}`,
@@ -161,7 +180,7 @@ export function buildLlmsFullTxt(): string {
       "",
       group.description,
       "",
-      `${group.skills.map((skill) => `${skill.name} (${skill.level})`).join(", ")}`,
+      `${group.skills.map((skill) => `${skill.name} (${skillLevels[skill.level].label.toLowerCase()})`).join(", ")}`,
       ""
     );
   }
@@ -187,7 +206,8 @@ export function buildLlmsFullTxt(): string {
       `${post.publishedAt.slice(0, 10)} · ${post.category} · ${post.readingMinutes} min read`,
       "",
       post.excerpt,
-      ""
+      "",
+      ...toMarkdown(post.body)
     );
   }
 

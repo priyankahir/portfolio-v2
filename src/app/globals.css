@@ -1,116 +1,89 @@
 @import "tailwindcss";
 
-/* Class-based dark mode — the ThemeProvider toggles `.dark` on <html>. */
+/* Dark-only site. The `light` variant is kept defined so stray `light:`
+   utilities compile, but nothing ever sets the `.light` class. */
 @custom-variant dark (&:where(.dark, .dark *));
+@custom-variant light (&:where(.light, .light *));
 
-/* ---------------------------------------------------------------------------
-   Design tokens
-   Colours are declared as raw CSS variables below (light + dark), then mapped
-   into Tailwind's theme here so `bg-surface`, `text-muted` etc. all resolve.
---------------------------------------------------------------------------- */
+/* ===========================================================================
+   TOKENS — "Frontier": near-black ink, warm paper white, one coral signal.
+   Contrast on #050505: fg 18.1 · muted 8.2 · faint 5.3 · coral 6.1
+   Coral fills always carry ink text (6.1:1) — never white (3.3:1).
+=========================================================================== */
 @theme inline {
   --color-bg: var(--bg);
   --color-bg-subtle: var(--bg-subtle);
   --color-surface: var(--surface);
   --color-surface-hover: var(--surface-hover);
   --color-elevated: var(--elevated);
-
   --color-fg: var(--fg);
   --color-muted: var(--muted);
   --color-faint: var(--faint);
-
   --color-primary: var(--primary);
   --color-primary-soft: var(--primary-soft);
-  --color-on-primary: var(--on-primary);
-  --color-accent: var(--accent);
-  --color-accent-2: var(--accent-2);
+  --color-primary-fill: var(--primary);
+  --color-on-primary: var(--ink);
+  --color-accent: var(--primary);
+  --color-ai: var(--ai);
+  --color-ai-soft: var(--ai-soft);
+  --color-accent-2: var(--ai);
   --color-danger: var(--danger);
-
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-coral: var(--primary);
 
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-space-grotesk), var(--font-inter), sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, "SF Mono", monospace;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
 
-  --radius-panel: 0.875rem;
+  --text-label: 0.6875rem;
+  --text-label--line-height: 1.4;
+  --text-small: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem);
+  --text-small--line-height: 1.6;
+  --text-body: clamp(0.9375rem, 0.92rem + 0.12vw, 1.0625rem);
+  --text-body--line-height: 1.7;
+  --text-lead: clamp(1.0625rem, 0.98rem + 0.4vw, 1.375rem);
+  --text-lead--line-height: 1.5;
+  --text-h3: clamp(1.25rem, 1.1rem + 0.6vw, 1.75rem);
+  --text-h3--line-height: 1.2;
+  --text-d3: clamp(2rem, 1.5rem + 2.2vw, 3.5rem);
+  --text-d3--line-height: 1;
+  --text-d2: clamp(2.5rem, 1.6rem + 4vw, 5.5rem);
+  --text-d2--line-height: 0.95;
+  --text-d1: clamp(3.25rem, 1.4rem + 8.4vw, 9.5rem);
+  --text-d1--line-height: 0.86;
 
+  --radius-panel: 1rem;
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
-
-  --animate-marquee: marquee 42s linear infinite;
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
   --animate-blink: blink 1.05s steps(2, start) infinite;
-  --animate-sheen: sheen 3.5s ease-in-out infinite;
-  --animate-enter: enter 0.7s var(--ease-out-soft) both;
-  --animate-aurora: aurora 18s ease-in-out infinite alternate;
-  --animate-flow: flow 2.4s linear infinite;
+  --animate-enter: enter 0.7s var(--ease-editorial) both;
+  --animate-marquee: marquee 38s linear infinite;
 }
 
 @layer base {
   :root {
-    color-scheme: light;
-
-    /* Soft neutral paper with a faint green undertone, so the emerald brand
-       colour sits naturally on it. Every text token is ≥ 4.5:1 (WCAG AA) on
-       bg, bg-subtle and surface. Depth comes from layered shadows plus
-       borders that are visible but quiet. */
-    --bg: #f7f9f8;
-    --bg-subtle: #edf3f0;
-    --surface: #ffffff;
-    --surface-hover: #f3f8f5;
-    --elevated: #ffffff;
-
-    --fg: #0c1322;
-    --muted: #434e5d;
-    --faint: #586374;
-
-    --primary: #047857;
-    --primary-soft: rgba(4, 120, 87, 0.09);
-    --on-primary: #ffffff;
-    --accent: #0e7490;
-    --accent-2: #6d28d9;
-    --danger: #b42318;
-
-    --line: rgba(12, 19, 34, 0.1);
-    --line-strong: rgba(4, 120, 87, 0.34);
-
-    --glow: rgba(4, 120, 87, 0.22);
-    --grid: rgba(12, 19, 34, 0.05);
-    /* Light surfaces need a shadow for depth; dark ones rely on borders. */
-    --shadow-card: 0 1px 2px rgba(12, 19, 34, 0.05), 0 2px 6px -2px rgba(12, 19, 34, 0.05),
-      0 14px 34px -18px rgba(12, 19, 34, 0.2);
-    --spotlight: rgba(4, 120, 87, 0.07);
-    --noise-opacity: 0.02;
-  }
-
-  .dark,
-  .force-dark {
     color-scheme: dark;
-
-    --bg: #07090c;
-    --bg-subtle: #0a0d11;
-    --surface: rgba(255, 255, 255, 0.028);
-    --surface-hover: rgba(255, 255, 255, 0.055);
-    --elevated: #0d1116;
-
-    --fg: #e8edf2;
-    --muted: #98a3b0;
-    --faint: #808a97;
-
-    --primary: #35e08f;
-    --primary-soft: rgba(53, 224, 143, 0.11);
-    --on-primary: #04140c;
-    --accent: #4cc9f0;
-    --accent-2: #a78bfa;
-    --danger: #ff6b6b;
-
-    --line: rgba(255, 255, 255, 0.09);
-    --line-strong: rgba(53, 224, 143, 0.3);
-
-    --glow: rgba(53, 224, 143, 0.22);
-    --grid: rgba(255, 255, 255, 0.038);
-    --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset;
-    --spotlight: rgba(53, 224, 143, 0.08);
-    --noise-opacity: 0.04;
+    --ink: #050505;
+    --bg: #050505;
+    --bg-subtle: #0a0a0a;
+    --surface: #0e0e0e;
+    --surface-hover: #141414;
+    --elevated: #0e0e0e;
+    --fg: #f4f1ee;
+    --muted: #a8a49e;
+    --faint: #85817b;
+    --primary: #ff4c24;
+    --primary-soft: rgba(255, 76, 36, 0.1);
+    --ai: #ffb454;
+    --ai-soft: rgba(255, 180, 84, 0.09);
+    --danger: #ff7a6b;
+    --line: rgba(255, 255, 255, 0.08);
+    --line-strong: rgba(255, 255, 255, 0.18);
+    --grid-line: rgba(255, 255, 255, 0.035);
+    --spotlight: rgba(255, 76, 36, 0.09);
+    --shadow-pop: 0 30px 80px -20px rgba(0, 0, 0, 0.9);
   }
 
   * {
@@ -119,229 +92,136 @@
 
   html {
     scroll-behavior: smooth;
-    /* Offset for the fixed header when jumping to #anchors */
-    scroll-padding-top: 6.5rem;
+    scroll-padding-top: 5.5rem;
     -webkit-tap-highlight-color: transparent;
-    -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
   }
 
   body {
-    background-color: var(--bg);
+    background: var(--bg);
     color: var(--fg);
     font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: 1.7;
     -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    text-rendering: optimizeLegibility;
-    /* `clip` doesn't create a scroll container, so sticky children keep
-       working; `hidden` is the fallback for browsers without it. */
-    overflow-x: hidden;
     overflow-x: clip;
   }
 
   h1,
   h2,
-  h3,
-  h4 {
-    font-family: var(--font-display);
-    letter-spacing: -0.022em;
+  h3 {
     text-wrap: balance;
-  }
-
-  p {
-    text-wrap: pretty;
   }
 
   code,
   pre,
   kbd {
     font-family: var(--font-mono);
-    font-feature-settings: "liga" 0;
   }
 
-  /* One consistent, always-visible focus treatment. */
   :focus-visible {
     outline: 2px solid var(--primary);
-    outline-offset: 2px;
-    border-radius: 4px;
+    outline-offset: 3px;
+    border-radius: 2px;
   }
 
   ::selection {
     background: var(--primary);
-    color: var(--on-primary);
+    color: var(--ink);
   }
 
-  ::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
-  }
-  ::-webkit-scrollbar-track {
-    background: var(--bg-subtle);
-  }
-  ::-webkit-scrollbar-thumb {
-    background: var(--line-strong);
-    border: 2px solid var(--bg-subtle);
-    border-radius: 999px;
-  }
-  ::-webkit-scrollbar-thumb:hover {
-    background: var(--primary);
-  }
 }
 
-/* ---------------------------------------------------------------------------
-   Component utilities
---------------------------------------------------------------------------- */
 @layer utilities {
   .container-page {
+    --gutter: clamp(1.25rem, 3vw, 3rem);
     width: 100%;
+    max-width: calc(80rem + var(--gutter) * 2);
     margin-inline: auto;
-    max-width: 76rem;
-    padding-inline: 1.25rem;
+    padding-inline: var(--gutter);
   }
-
-  @media (min-width: 768px) {
-    .container-page {
-      padding-inline: 2rem;
-    }
-  }
-
   .container-prose {
     width: 100%;
-    margin-inline: auto;
     max-width: 46rem;
-    padding-inline: 1.25rem;
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 3vw, 3rem);
   }
-
-  /* Frosted card used for every panel across the site. */
+  .grid-12 {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: clamp(1rem, 2.4vw, 2rem);
+  }
+  .defer-render {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 1000px;
+  }
   .panel {
-    background-color: var(--surface);
+    background: rgba(255, 255, 255, 0.02);
     border: 1px solid var(--line);
     border-radius: var(--radius-panel);
-    box-shadow: var(--shadow-card);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
   }
-
   .panel-solid {
-    background-color: var(--elevated);
+    background: var(--elevated);
     border: 1px solid var(--line);
     border-radius: var(--radius-panel);
-    box-shadow: var(--shadow-card);
   }
-
-  /*
-   * Cursor spotlight. `PointerTracker` writes --mx/--my (px, relative to the
-   * element) on whichever [data-spotlight] element is under the pointer; the
-   * glow is a single gradient layer, so hovering costs one repaint per frame.
-   */
-  /* `isolate` + z-index -1 paints the glow above the card's background but
-     below all of its content, without touching children's positioning. */
-  [data-spotlight] {
-    position: relative;
-    isolation: isolate;
-  }
-  [data-spotlight]::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.4s var(--ease-out-soft);
-    background: radial-gradient(
-      420px circle at var(--mx, 50%) var(--my, 50%),
-      var(--spotlight),
-      transparent 65%
-    );
-  }
-  [data-spotlight]:hover::before {
-    opacity: 1;
-  }
-
-  /* Film-grain overlay — breaks up flat gradients so they don't band. */
-  .noise::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    opacity: var(--noise-opacity);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  }
-
-  /* Slow drifting colour field behind the hero. Transform-only animation. */
-  .aurora {
-    background:
-      radial-gradient(40% 50% at 20% 30%, color-mix(in srgb, var(--primary) 22%, transparent), transparent 70%),
-      radial-gradient(35% 45% at 80% 20%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 70%),
-      radial-gradient(40% 50% at 60% 80%, color-mix(in srgb, var(--accent-2) 14%, transparent), transparent 70%);
-    filter: blur(40px);
-    animation: var(--animate-aurora);
-    will-change: transform;
-  }
-
   .panel-interactive {
-    transition:
-      border-color 0.3s var(--ease-out-soft),
-      background-color 0.3s var(--ease-out-soft),
-      transform 0.3s var(--ease-out-soft),
-      box-shadow 0.3s var(--ease-out-soft);
+    transition: border-color 0.3s var(--ease-editorial), background-color 0.3s var(--ease-editorial);
   }
-
   .panel-interactive:hover {
     border-color: var(--line-strong);
-    background-color: var(--surface-hover);
-    transform: translateY(-2px);
-    box-shadow: 0 12px 32px -12px var(--glow);
+    background: rgba(255, 255, 255, 0.035);
   }
 
-  .text-gradient {
-    background-image: linear-gradient(
-      100deg,
-      var(--primary) 0%,
-      var(--accent) 55%,
-      var(--primary) 100%
-    );
-    background-size: 200% 100%;
+  /* Bracketed mono section label: [ 02 / 09 ] SKILLS */
+  .label {
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    line-height: 1.4;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+
+  /* Display headings: heavy grotesk, tight tracking. `em` = muted second line. */
+  .display {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.045em;
+  }
+  .display em {
+    font-style: normal;
+    color: var(--faint);
+  }
+
+  /* White-to-transparent fade used on the giant hero words. */
+  /* Honey-coloured headline: amber running down into coral. */
+  .text-honey {
+    background-image: linear-gradient(to bottom, #ffd08a 8%, #ff8a3d 48%, #ff4c24 92%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .text-fade {
+    background-image: linear-gradient(to bottom, #fff 10%, rgba(255, 255, 255, 0.78) 50%, rgba(255, 255, 255, 0.28));
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
 
-  .glow-primary {
-    box-shadow: 0 0 0 1px var(--line-strong), 0 8px 40px -12px var(--glow);
-  }
-
-  /* Faint blueprint grid used behind the hero and section breaks. */
   .bg-grid {
     background-image:
-      linear-gradient(to right, var(--grid) 1px, transparent 1px),
-      linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
-    background-size: 56px 56px;
+      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    background-size: 64px 64px;
   }
-
   .mask-fade-y {
-    -webkit-mask-image: linear-gradient(to bottom, transparent, black 12%, black 78%, transparent);
-    mask-image: linear-gradient(to bottom, transparent, black 12%, black 78%, transparent);
+    mask-image: linear-gradient(to bottom, transparent, black 15%, black 80%, transparent);
   }
-
-  .mask-fade-x {
-    -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
-    mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
-  }
-
-  /*
-   * CSS-only entrance for above-the-fold content. Unlike a JS animation it
-   * starts on first paint, so the hero never waits on hydration to be visible
-   * (that wait is what pushes LCP out). Stagger with `--enter-delay`.
-   */
-  .float {
-    animation: float 6s ease-in-out infinite;
-  }
-
-  .enter {
-    animation: var(--animate-enter);
-    animation-delay: var(--enter-delay, 0ms);
+  /* Soft glows are pre-rendered images, not live radial gradients: the first
+     radial gradient on the page froze scrolling for ~370ms (measured). */
+  .glow-coral {
+    background: url("/images/glow-coral.webp") center / 100% 100% no-repeat;
   }
 
   .hide-scrollbar {
@@ -351,7 +231,18 @@
     display: none;
   }
 
-  /* Terminal caret used after typed text. */
+  .link-underline {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size 0.35s var(--ease-editorial), color 0.2s;
+  }
+  .link-underline:hover,
+  .link-underline:focus-visible {
+    background-size: 100% 1px;
+  }
+
   .caret::after {
     content: "";
     display: inline-block;
@@ -362,474 +253,685 @@
     background: var(--primary);
     animation: var(--animate-blink);
   }
-
-  /* -------------------------------------------------------------------------
-     Hero motion. Everything below is CSS-only and transform/opacity based, so
-     it starts on first paint, ships no JavaScript and is flattened to its end
-     state by the global reduced-motion rule at the bottom of this file.
-  ------------------------------------------------------------------------- */
-
-  /* Word-by-word settle for the hero headline. Each word is fully visible
-     from the first frame (no mask, no opacity) and only glides a short way
-     into place — so the headline, the page LCP element, counts as painted
-     immediately instead of when the animation ends. */
-  .word {
-    display: inline-block;
+  .enter {
+    animation: var(--animate-enter);
+    animation-delay: var(--enter-delay, 0ms);
   }
-  .word > span {
-    display: inline-block;
-    animation: word-rise 0.8s var(--ease-out-soft) both;
-    animation-delay: calc(var(--i, 0) * 55ms);
+  .pulse-dot {
+    animation: pulse-dot 2s ease-in-out infinite;
   }
-
-  /* Hand-drawn underline that strokes in once the headline has landed.
-     Paths use pathLength="1" so the dash maths is resolution-independent. */
-  .draw path {
-    stroke-dasharray: 1;
-    stroke-dashoffset: 1;
-    animation: draw 1.1s var(--ease-out-soft) 0.95s forwards;
-  }
-
-  /* Rotating light travelling around a rounded border. The angle is a
-     registered custom property so the conic gradient can be animated. */
-  .border-beam {
-    position: relative;
-  }
-  .border-beam::after {
-    content: "";
-    position: absolute;
-    inset: -1px;
-    padding: 1px;
-    border-radius: inherit;
-    pointer-events: none;
-    background: conic-gradient(
-      from var(--beam-angle),
-      transparent 0 62%,
-      var(--primary) 76%,
-      var(--accent) 86%,
-      transparent 96%
-    );
-    -webkit-mask:
-      linear-gradient(#000 0 0) content-box,
-      linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    animation: beam-spin 7s linear infinite;
-  }
-
-  /* Same beam, but only while the card is hovered or focused. */
-  /* Inside an overflow-hidden card the ring has to sit on the border itself. */
-  .beam-hover::after {
-    inset: 0;
-    opacity: 0;
-    /* Paused while hidden, so idle cards cost nothing per frame. */
-    animation-play-state: paused;
-    transition: opacity 0.4s var(--ease-out-soft);
-  }
-  .beam-hover:hover::after,
-  .beam-hover:focus-within::after {
-    opacity: 1;
-    animation-play-state: running;
-  }
-
-  /* Pulse travelling along a 1px line — the MERN "data flow" rail. */
-  .flow-line::after {
-    content: "";
-    position: absolute;
-    inset-block: 0;
-    left: 0;
-    width: 30%;
-    background: linear-gradient(90deg, transparent, var(--primary), transparent);
-    animation: flow-x 3.2s linear infinite;
-  }
-
-  /* Node that lights up as the pulse passes. Delays are set per node so the
-     glow lines up with the pulse's position on the rail. */
-  .flow-node {
-    animation: node-glow 3.2s ease-out infinite;
-    animation-delay: var(--node-delay, 0s);
-  }
-
-  /* Beams running along the hero grid lines. */
-  .grid-beam {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 1px;
-    overflow: hidden;
-  }
-  .grid-beam::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    width: 1px;
-    height: 140px;
-    background: linear-gradient(to bottom, transparent, var(--primary), transparent);
-    opacity: 0.7;
-    animation: beam-y var(--beam-duration, 7s) linear var(--beam-delay, 0s) infinite;
-  }
-
-  /* Tech nodes orbiting behind the portrait. The ring turns; each node
-     counter-rotates at the same speed so its label stays upright. */
-  .orbit {
-    animation: spin 60s linear infinite;
-  }
-  .orbit-node {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%) rotate(var(--a)) translateX(var(--r))
-      rotate(calc(var(--a) * -1));
-  }
-  .orbit-node > span {
-    animation: spin 60s linear infinite reverse;
-  }
-
-  /* -------------------------------------------------------------------------
-     Section motion (outside the hero). Hover effects are transitions; the
-     ambient ones are single transform animations on tiny elements.
-  ------------------------------------------------------------------------- */
-
-  /* Light gliding along the 1px divider at the top of tinted sections. */
-  .divider-glow {
-    position: absolute;
-    inset-block: 0;
-    left: 0;
-    width: 22%;
-    background: linear-gradient(90deg, transparent, var(--primary), transparent);
-    animation: flow-x 9s ease-in-out infinite;
-  }
-
-  /* Card icon that lifts and tilts when its card is hovered. */
-  .icon-pop {
-    transition:
-      transform 0.45s var(--ease-out-soft),
-      border-color 0.3s var(--ease-out-soft),
-      box-shadow 0.45s var(--ease-out-soft);
-  }
-  .group:hover .icon-pop {
-    transform: translateY(-2px) rotate(-6deg) scale(1.08);
-    border-color: var(--line-strong);
-    box-shadow: 0 8px 22px -10px var(--glow);
-  }
-
-  /* Chips that lift on hover. */
-  .chip-lift {
-    transition:
-      transform 0.3s var(--ease-out-soft),
-      border-color 0.3s var(--ease-out-soft),
-      color 0.3s var(--ease-out-soft);
-  }
-  .chip-lift:hover {
-    transform: translateY(-2px);
-    border-color: var(--line-strong);
-    color: var(--primary);
-  }
-
-  /* FAQ answers ease in when a <details> opens. */
-  details[open] > .details-body {
-    animation: enter 0.45s var(--ease-out-soft) both;
-  }
-
-  /* Mouse-wheel scroll cue. */
-  .scroll-wheel {
-    animation: scroll-wheel 1.8s var(--ease-out-soft) infinite;
-  }
-
-  .link-underline {
-    background-image: linear-gradient(var(--primary), var(--primary));
-    background-size: 0% 1px;
-    background-position: 0 100%;
-    background-repeat: no-repeat;
-    transition: background-size 0.35s var(--ease-out-soft);
-  }
-  .link-underline:hover {
-    background-size: 100% 1px;
+  .marquee {
+    animation: var(--animate-marquee);
   }
 }
 
-/* ---------------------------------------------------------------------------
-   Scroll reveals (see components/animations/Reveal.tsx)
-   Progressive enhancement: `.reveal` does nothing unless the browser supports
-   scroll-driven animations AND the user allows motion. Everywhere else the
-   content is simply visible, so it can never be stuck hidden for a crawler.
---------------------------------------------------------------------------- */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .reveal {
-      animation: reveal linear both;
-      /* Must follow the shorthand, which resets it. */
-      animation-timeline: view();
-      /* Fixed pixel offsets, not percentages: a percentage of `entry` scales
-         with the element's height, so a tall card would stay half-faded
-         while its top is already being read. Fully visible after 180px. */
-      animation-range: entry var(--reveal-shift, 0px) entry
-        calc(var(--reveal-shift, 0px) + 180px);
-    }
+/* Scroll reveals (see Enhancements.tsx). Hidden only when JS has booted. */
+html.js [data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 24px, 0);
+  transition: opacity 0.8s var(--ease-editorial), transform 0.8s var(--ease-editorial);
+  transition-delay: calc(var(--i, 0) * 80ms);
+}
+html.js [data-reveal][data-in] {
+  opacity: 1;
+  transform: none;
+}
 
-    /* Section headings: the eyebrow rule draws in and the title rises out
-       of a mask as the heading scrolls into view. */
-    .heading-line {
-      transform-origin: left;
-      animation: grow-x linear both;
-      animation-timeline: view();
-      animation-range: entry 10% entry 70%;
-    }
-    .heading-rise {
-      animation: clip-rise linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 80%;
-    }
 
-    .stagger > .reveal:nth-child(3n + 2) {
-      --reveal-shift: 30px;
-    }
-    .stagger > .reveal:nth-child(3n + 3) {
-      --reveal-shift: 60px;
-    }
+.scroll-progress {
+  transform: scaleX(0);
+}
+@supports (animation-timeline: scroll()) {
+  .scroll-progress {
+    animation: grow-x linear both;
+    animation-timeline: scroll(root);
+  }
+}
+@supports not (animation-timeline: scroll()) {
+  .scroll-progress {
+    display: none;
   }
 }
 
-/* ---------------------------------------------------------------------------
-   Keyframes
---------------------------------------------------------------------------- */
-@keyframes marquee {
+@keyframes grow-x {
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes enter {
   from {
-    transform: translateX(0);
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
   }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes blink {
+  to {
+    visibility: hidden;
+  }
+}
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
+@keyframes marquee {
   to {
     transform: translateX(-50%);
   }
 }
 
-@keyframes enter {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.35s;
 }
 
-@keyframes reveal {
-  from {
-    opacity: 0;
-    transform: translate3d(var(--reveal-x, 0px), var(--reveal-y, 18px), 0);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
 
-@keyframes aurora {
-  0% {
-    transform: translate3d(-4%, -2%, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(3%, 3%, 0) scale(1.08);
-  }
-  100% {
-    transform: translate3d(-2%, 4%, 0) scale(1.02);
-  }
-}
-
-@keyframes float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-8px);
-  }
-}
-
-@keyframes flow {
-  from {
-    background-position: 0 0;
-  }
-  to {
-    background-position: 24px 0;
-  }
-}
-
-@keyframes blink {
-  50% {
-    opacity: 0;
-  }
-}
-
-@property --beam-angle {
-  syntax: "<angle>";
-  inherits: false;
-  initial-value: 0deg;
-}
-
-@keyframes beam-spin {
-  to {
-    --beam-angle: 360deg;
-  }
-}
-
-@keyframes grow-x {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: none;
-  }
-}
-
-@keyframes clip-rise {
-  from {
-    clip-path: inset(0 0 100% 0);
-    transform: translateY(0.35em);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-    transform: none;
-  }
-}
-
-@keyframes word-rise {
-  from {
-    transform: translateY(0.28em);
-  }
-  to {
-    transform: none;
-  }
-}
-
-@keyframes draw {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-@keyframes flow-x {
-  from {
-    transform: translateX(-100%);
-  }
-  to {
-    transform: translateX(340%);
-  }
-}
-
-@keyframes node-glow {
-  0% {
-    border-color: var(--primary);
-    box-shadow: 0 0 0 0 var(--glow), 0 0 18px -2px var(--glow);
-  }
-  35%,
-  100% {
-    border-color: var(--line);
-    box-shadow: 0 0 0 8px transparent, 0 0 0 0 transparent;
-  }
-}
-
-@keyframes beam-y {
-  from {
-    transform: translateY(-140px);
-  }
-  to {
-    transform: translateY(900px);
-  }
-}
-
-@keyframes spin {
-  to {
-    rotate: 360deg;
-  }
-}
-
-@keyframes scroll-wheel {
-  0% {
-    opacity: 0;
-    transform: translateY(-3px);
-  }
-  30% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(7px);
-  }
-}
-
-@keyframes sheen {
-  0%,
-  100% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-}
-
-/* ---------------------------------------------------------------------------
-   Long-form article styling (blog post bodies)
---------------------------------------------------------------------------- */
+/* Long-form article body. */
 .prose-body {
   font-size: 1.0625rem;
-  line-height: 1.78;
+  line-height: 1.8;
   color: var(--muted);
 }
-
 .prose-body > * + * {
   margin-top: 1.5rem;
 }
-
-.prose-body h2 {
-  margin-top: 3.25rem;
-  margin-bottom: 0.25rem;
-  font-size: 1.65rem;
-  font-weight: 600;
+/* The first paragraph sets the scene, so it's larger. */
+.prose-body > p:first-child {
+  font-size: clamp(1.1875rem, 1.1rem + 0.45vw, 1.4375rem);
+  line-height: 1.6;
   color: var(--fg);
 }
-
+.prose-body > aside {
+  margin-block: 2.5rem;
+}
+.prose-body h2 {
+  margin-top: 4rem;
+  font-size: clamp(1.5rem, 1.25rem + 0.9vw, 2.1rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  text-wrap: balance;
+  color: var(--fg);
+}
+/* Each section opens with a honeycomb cell. */
+.prose-body h2::before {
+  content: "";
+  display: block;
+  width: 1.1rem;
+  height: 1.27rem;
+  margin-bottom: 1rem;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: linear-gradient(to bottom, #ffb454, var(--primary));
+}
 .prose-body h3 {
   margin-top: 2.25rem;
-  margin-bottom: 0.25rem;
   font-size: 1.2rem;
   font-weight: 600;
   color: var(--fg);
 }
-
-.prose-body strong {
+/* Technical terms: no box, just a change of typeface. */
+.prose-body code {
+  font-size: 0.88em;
   color: var(--fg);
-  font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
-.prose-body a {
-  color: var(--primary);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+/* ===========================================================================
+   FIELD NOTES. Slim rows, each with its own honeycomb mark. On hover only
+   opacity, transform and text colour change, so the rows never move.
+=========================================================================== */
+.hex-glyph {
+  overflow: visible;
 }
-
-.prose-body :not(pre) > code {
-  font-size: 0.875em;
-  color: var(--primary);
-  background: var(--primary-soft);
-  padding: 0.15em 0.4em;
-  border-radius: 4px;
+.hex-glyph-cell {
+  fill: rgba(255, 255, 255, 0.025);
+  stroke: rgba(255, 255, 255, 0.12);
+  stroke-width: 1;
 }
-
-/* ---------------------------------------------------------------------------
-   Motion preferences — honoured globally, not per-component.
---------------------------------------------------------------------------- */
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+.hex-glyph-lit {
+  fill: #ff6a35;
+  opacity: 0.5;
+  transition: opacity 0.45s var(--ease-editorial);
+  transition-delay: calc(var(--c) * 55ms);
+}
+.note:hover .hex-glyph-lit,
+.note:focus-within .hex-glyph-lit {
+  opacity: 1;
+}
+/* On an article page, the cells light up in turn, again and again. */
+.hex-glyph-live .hex-glyph-lit {
+  animation: glyph-pulse 5s ease-in-out infinite both;
+  animation-delay: calc(var(--c) * 260ms);
+}
+@keyframes glyph-pulse {
+  0%,
+  60%,
+  100% {
+    opacity: 0.4;
   }
+  22% {
+    opacity: 1;
+  }
+}
 
+.note-body {
+  transition: opacity 0.45s var(--ease-editorial);
+}
+.note-text {
+  transition: transform 0.6s var(--ease-editorial);
+}
+.note::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 1px;
+  background: linear-gradient(to right, #ffb454, var(--primary));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.7s var(--ease-editorial);
+}
+.note:focus-within::after {
+  transform: scaleX(1);
+}
+@media (hover: hover) {
+  .note:hover::after {
+    transform: scaleX(1);
+  }
+  .note:hover .note-text {
+    transform: translate3d(10px, 0, 0);
+  }
+  .notes:has(.note:hover) .note:not(:hover) .note-body {
+    opacity: 0.4;
+  }
+}
+
+/* Small honeycomb bullet. Honey fills it when it's on. */
+.topic-dot {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 0.6rem;
+  height: 0.7rem;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: rgba(255, 255, 255, 0.16);
+}
+.topic-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, #ffb454, var(--primary));
+  transform: translate3d(0, 101%, 0);
+  transition: transform 0.6s var(--ease-editorial);
+}
+.topic-dot-on::after {
+  transform: none;
+}
+
+/* ===========================================================================
+   MOBILE MENU. It unfolds from its button, and the links follow one by one.
+   Closing is quicker, with everything leaving together. Only opacity and
+   transform animate, and `will-change` keeps the layers ready, which about
+   halved the slow frames on a slowed-down phone.
+=========================================================================== */
+.menu-panel {
+  visibility: hidden;
+  opacity: 0;
+  transform: translate3d(0, -14px, 0) scale(0.95);
+  transform-origin: calc(100% - 1.75rem) 0;
+  transition:
+    opacity 0.2s ease-in,
+    transform 0.26s cubic-bezier(0.4, 0, 1, 1),
+    visibility 0s 0.26s;
+}
+.menu-panel[data-open="true"] {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.25s ease-out,
+    transform 0.5s var(--ease-editorial),
+    visibility 0s;
+}
+.menu-item {
+  opacity: 0;
+  transform: translate3d(0, 16px, 0);
+  transition:
+    opacity 0.18s ease-in,
+    transform 0.26s ease-in;
+}
+.menu-panel[data-open="true"] .menu-item {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.4s ease-out,
+    transform 0.55s var(--ease-editorial);
+  transition-delay: calc(90ms + var(--i) * 45ms);
+}
+.menu-panel,
+.menu-scrim,
+.menu-item {
+  will-change: transform, opacity;
+}
+
+.menu-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  visibility: hidden;
+  background: rgba(0, 0, 0, 0.62);
+  opacity: 0;
+  transition:
+    opacity 0.26s ease-in,
+    visibility 0s 0.26s;
+}
+.menu-scrim[data-open="true"] {
+  visibility: visible;
+  opacity: 1;
+  transition:
+    opacity 0.35s ease-out,
+    visibility 0s;
+}
+
+/* Three lines that turn into a cross, and back again. */
+.menu-icon {
+  position: relative;
+  display: block;
+  width: 1.125rem;
+  height: 0.75rem;
+}
+.menu-icon > span {
+  position: absolute;
+  top: calc(50% - 1px);
+  right: 0;
+  left: 0;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  transition:
+    opacity 0.2s,
+    transform 0.4s var(--ease-editorial);
+}
+.menu-icon > span:nth-child(1) {
+  transform: translate3d(0, -5px, 0);
+}
+.menu-icon > span:nth-child(3) {
+  transform: translate3d(0, 5px, 0);
+}
+.menu-icon[data-open="true"] > span:nth-child(1) {
+  transform: rotate(45deg);
+}
+.menu-icon[data-open="true"] > span:nth-child(2) {
+  opacity: 0;
+  transform: scaleX(0.2);
+}
+.menu-icon[data-open="true"] > span:nth-child(3) {
+  transform: rotate(-45deg);
+}
+
+/* ===========================================================================
+   HERO WORD. Each letter moves and fades by itself, a moment after the last.
+=========================================================================== */
+.word-letter {
+  display: inline-block;
+  /* Room for the parts of letters that tight spacing would cut off. */
+  margin: 0 -0.11em -0.16em -0.03em;
+  padding: 0 0.08em 0.16em 0.03em;
+}
+.word-in .word-letter {
+  animation: word-in 0.75s var(--ease-editorial) both;
+  animation-delay: calc(290ms + var(--l) * 30ms);
+}
+.word-out .word-letter {
+  animation: word-out 0.34s cubic-bezier(0.45, 0, 0.8, 0.4) both;
+  animation-delay: calc(var(--l) * 12ms);
+}
+@keyframes word-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 0.5em, 0) rotate(5deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes word-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, -0.42em, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.js [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+  }
+}
+@media print {
+  html.js [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+
+/* Logo: letters re-draw on hover of the parent link. */
+.logo-draw path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+.group:hover .logo-draw path {
+  animation: logo-draw 0.9s var(--ease-editorial) both;
+}
+.group:hover .logo-draw path:nth-child(2) {
+  animation-delay: 0.12s;
+}
+@keyframes logo-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Footer hexagons: a slow turn. */
+.hex-turn {
+  animation: hex-turn 90s linear infinite;
+}
+@keyframes hex-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+
+/* ===========================================================================
+   HONEYCOMB SYSTEM
+=========================================================================== */
+
+/* Faint hexagon tiling. A static tile: nothing to animate or repaint. */
+.bg-hex {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100'%3E%3Cpath d='M28 66L0 50V16L28 0l28 16v34L28 66v34M28 0v34L0 50v34l28 16 28-16V50L28 34' fill='none' stroke='%23fff' stroke-opacity='.045'/%3E%3C/svg%3E");
+}
+
+/* Numbered hexagon badge. */
+.hex-badge,
+.hex-badge > span {
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+.hex-badge {
+  display: block;
+  width: 3.5rem;
+  height: 4.04rem;
+  padding: 1.5px;
+  background: var(--primary);
+}
+.hex-badge > span {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background: #160603;
+  color: var(--primary);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .marquee,
+  .hex-turn {
+    animation: none !important;
+  }
+}
+
+
+/* Skills: each row comes into focus once, as it scrolls in. No blur filter:
+   it roughly doubled the hitches on a slow phone (measured). */
+html.js [data-reveal="focus"] {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition:
+    opacity 0.6s var(--ease-editorial),
+    transform 0.6s var(--ease-editorial);
+}
+html.js [data-reveal="focus"][data-in] {
+  opacity: 1;
+  transform: none;
+}
+
+/* ===========================================================================
+   BEFORE / AFTER. Time-driven, transform and opacity only. Each row plays
+   its part of one 12-second loop, 2.2 seconds after the row above it.
+=========================================================================== */
+.ba-strike,
+.ba-answer {
+  position: relative;
+  display: inline-block;
+}
+.ba-strike::after {
+  content: "";
+  position: absolute;
+  top: 54%;
+  right: -0.15em;
+  left: -0.15em;
+  height: 2px;
+  background: var(--primary);
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: ba-strike 12s var(--ease-editorial) infinite both;
+  animation-delay: calc(var(--n) * 2.2s + 0.6s);
+}
+.ba-wire {
+  position: relative;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgba(255, 76, 36, 0.28);
+}
+.ba-beam {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, transparent, #ffd9a8, var(--primary));
+  transform: translate3d(-101%, 0, 0);
+  animation: ba-beam 12s cubic-bezier(0.5, 0, 0.3, 1) infinite both;
+  animation-delay: calc(var(--n) * 2.2s + 0.6s);
+}
+/* The plain answer and its honey-coloured copy swap places. */
+.ba-answer > span {
+  display: inline-block;
+  animation: ba-plain 12s ease-out infinite both;
+  animation-delay: calc(var(--n) * 2.2s + 0.6s);
+}
+.ba-answer::after {
+  content: attr(data-text);
+  content: attr(data-text) / "";
+  position: absolute;
+  inset: 0;
+  color: #ff8a3d;
+  opacity: 0;
+  animation: ba-answer 12s ease-out infinite both;
+  animation-delay: calc(var(--n) * 2.2s + 0.6s);
+}
+@keyframes ba-strike {
+  0% {
+    transform: scaleX(0);
+    opacity: 1;
+  }
+  6%,
+  84% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  90% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+  100% {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+}
+@keyframes ba-beam {
+  0%,
+  4% {
+    transform: translate3d(-101%, 0, 0);
+  }
+  14%,
+  100% {
+    transform: translate3d(101%, 0, 0);
+  }
+}
+@keyframes ba-plain {
+  0%,
+  11% {
+    opacity: 1;
+  }
+  16%,
+  84% {
+    opacity: 0;
+  }
+  92%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ba-answer {
+  0%,
+  11% {
+    opacity: 0;
+  }
+  16%,
+  84% {
+    opacity: 1;
+  }
+  92%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Cards: a thin line of honey runs across the top edge on hover. */
+.honey-line::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 2px;
+  background: linear-gradient(to right, #ffb454, var(--primary));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.6s var(--ease-editorial);
+}
+.honey-line:hover::before,
+.honey-line:focus-within::before {
+  transform: scaleX(1);
+}
+
+/* How I work: honey rises in each hexagon, one after another. */
+.hex-badge > span {
+  position: relative;
+}
+.hex-honey {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, #ffb454, var(--primary));
+  transform: translate3d(0, 101%, 0);
+  animation: hex-fill 10s var(--ease-editorial) infinite both;
+  animation-delay: calc(var(--step) * 1.2s);
+}
+.hex-number {
+  position: relative;
+  animation: hex-number 10s linear infinite both;
+  animation-delay: calc(var(--step) * 1.2s);
+}
+@keyframes hex-fill {
+  0% {
+    transform: translate3d(0, 101%, 0);
+  }
+  12%,
+  76% {
+    transform: none;
+  }
+  90%,
+  100% {
+    transform: translate3d(0, 101%, 0);
+  }
+}
+/* The number turns dark while there's honey behind it, so it stays readable. */
+@keyframes hex-number {
+  0%,
+  3% {
+    color: var(--primary);
+  }
+  6%,
+  80% {
+    color: #160603;
+  }
+  86%,
+  100% {
+    color: var(--primary);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.js [data-reveal="focus"] {
+    opacity: 1;
+    transform: none;
+  }
+  /* Still versions: problems struck out, answers lit, hexagons full. */
+  .ba-strike::after,
+  .ba-beam,
+  .ba-answer > span,
+  .ba-answer::after,
+  .hex-honey,
+  .hex-number {
+    animation: none !important;
+  }
+  .ba-strike::after,
+  .hex-honey {
+    transform: none;
+  }
+  .ba-answer::after {
+    opacity: 1;
+  }
+  .ba-answer > span {
+    opacity: 0;
+  }
+  .hex-number {
+    color: #160603;
+  }
+}
+@media print {
+  html.js [data-reveal="focus"] {
+    opacity: 1;
+    transform: none;
   }
 }

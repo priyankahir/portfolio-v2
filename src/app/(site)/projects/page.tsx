@@ -1,31 +1,19 @@
-import { Reveal } from "@/components/animations/Reveal";
-import { Stagger, StaggerItem } from "@/components/animations/Stagger";
-import { ProjectCard } from "@/components/projects/ProjectCard";
+import { ProjectCards } from "@/components/projects/ProjectCards";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { Section } from "@/components/ui/Section";
 import { projects } from "@/data/projects";
-import {
-  breadcrumbSchema,
-  collectionPageSchema,
-  jsonLdGraph,
-} from "@/lib/json-ld";
+import { breadcrumbSchema, collectionPageSchema, jsonLdGraph } from "@/lib/json-ld";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata = buildMetadata({
-  title: "Projects",
+  title: "Case Studies",
   description:
-    "Case studies from production SaaS work: an AI chatbot with RAG grounding, an EHS compliance platform, a franchise fintech dashboard, a report template builder and a real-time stock trading UI.",
+    "Six MERN case studies from production SaaS: a Claude + RAG assistant, a multi-tenant EHS platform, franchise payments, report builders, stock trading, real estate.",
   path: "/projects",
-  keywords: [
-    "React project case studies",
-    "Next.js SaaS projects",
-    "MERN stack portfolio projects",
-  ],
+  keywords: ["MERN stack case studies", "Next.js SaaS projects", "Node.js Express projects"],
 });
 
 export default function ProjectsPage() {
-  const [lead, ...rest] = projects;
   const domainCount = new Set(projects.map((project) => project.domain)).size;
 
   return (
@@ -34,46 +22,36 @@ export default function ProjectsPage() {
         data={jsonLdGraph(
           breadcrumbSchema([
             { name: "Home", path: "/" },
-            { name: "Projects", path: "/projects" },
+            { name: "Case studies", path: "/projects" },
           ]),
           collectionPageSchema({
-            name: "Projects",
-            description:
-              "Full stack case studies across EHS, AI, fintech, assessment and trading platforms.",
+            name: "Case studies",
+            description: "MERN stack case studies across EHS, AI, fintech, assessment, trading and real estate.",
             path: "/projects",
-            items: projects.map((project) => ({
-              name: project.title,
-              path: `/projects/${project.slug}`,
-            })),
+            items: projects.map((project) => ({ name: project.title, path: `/projects/${project.slug}` })),
           })
         )}
       />
 
       <PageHeader
         eyebrow="Case studies"
-        title="Work I've shipped"
-        description={`${projects.length} production products across ${domainCount} domains. Each one below is a short case study — the constraint, what I built, and what shipped.`}
+        title={
+          <>
+            {projects.length} products, <em className="text-muted">in production.</em>
+          </>
+        }
+        description={`Across ${domainCount} industries. Each case study covers the problem, my role, the constraints, the architecture, the decisions that mattered and what shipped.`}
         crumbs={[
           { name: "Home", path: "/" },
-          { name: "Projects", path: "/projects" },
+          { name: "Case studies", path: "/projects" },
         ]}
       />
 
-      <Section>
-        {lead && (
-          <Reveal className="mb-4">
-            <ProjectCard project={lead} index={0} titleAs="h2" featured />
-          </Reveal>
-        )}
-
-        <Stagger className="grid gap-4 md:grid-cols-2">
-          {rest.map((project, index) => (
-            <StaggerItem key={project.id}>
-              <ProjectCard project={project} index={index + 1} titleAs="h2" />
-            </StaggerItem>
-          ))}
-        </Stagger>
-      </Section>
+      <section aria-label="All case studies" className="py-16 md:py-24">
+        <div className="container-page">
+          <ProjectCards projects={projects} titleAs="h2" />
+        </div>
+      </section>
     </>
   );
 }

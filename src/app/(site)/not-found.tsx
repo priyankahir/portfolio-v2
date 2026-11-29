@@ -10,12 +10,12 @@ export const metadata = buildMetadata({
 
 export default function NotFound() {
   return (
-    <div className="flex flex-1 items-center justify-center px-5 py-32">
+    <div className="flex flex-1 items-center justify-center px-5 pt-40 pb-32">
       <div className="w-full max-w-lg text-center">
-        <p className="font-mono text-xs uppercase tracking-widest text-primary">
+        <p className="label text-primary">
           Error 404
         </p>
-        <h1 className="mt-5 text-4xl font-semibold tracking-tight sm:text-5xl">
+        <h1 className="display mt-5 text-d2 text-fg">
           This route doesn&apos;t exist
         </h1>
         <p className="mt-4 text-muted">

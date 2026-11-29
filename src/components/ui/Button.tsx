@@ -2,25 +2,26 @@ import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-type Variant = "primary" | "secondary" | "ghost";
+type Variant = "primary" | "secondary" | "ghost" | "light";
 type Size = "sm" | "md" | "lg";
 
 const VARIANTS: Record<Variant, string> = {
-  primary:
-    "bg-primary text-on-primary border-primary hover:brightness-110",
-  secondary:
-    "bg-surface text-fg border-line hover:border-line-strong hover:bg-surface-hover",
-  ghost: "bg-transparent text-muted border-transparent hover:text-primary",
+  // Coral fill, ink text (6.1:1).
+  primary: "bg-coral text-ink border-coral hover:bg-[#ff6a47]",
+  // Paper fill — the hero's "View work" button; turns coral on hover.
+  light: "bg-fg text-ink border-fg hover:bg-coral hover:border-coral",
+  secondary: "bg-white/[0.02] text-fg border-white/15 hover:border-white/40",
+  ghost: "bg-transparent text-muted border-transparent hover:text-fg",
 };
 
 const SIZES: Record<Size, string> = {
-  sm: "h-9 px-3.5 text-xs gap-1.5",
-  md: "h-11 px-5 text-sm gap-2",
-  lg: "h-12 px-6 text-sm gap-2.5",
+  sm: "h-9 px-4 text-[10px]",
+  md: "h-11 px-5 text-[11px]",
+  lg: "h-12 px-6 text-[11px]",
 };
 
 const BASE =
-  "inline-flex items-center justify-center rounded-lg border font-medium transition-[color,background-color,border-color,filter] duration-200 disabled:pointer-events-none disabled:opacity-55";
+  "inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-md border font-mono font-semibold uppercase tracking-[0.15em] transition-colors duration-200 disabled:pointer-events-none disabled:opacity-55";
 
 interface CommonProps {
   variant?: Variant;
@@ -36,13 +37,7 @@ type LinkButtonProps = CommonProps & {
   download?: string | boolean;
 } & Omit<ComponentProps<typeof Link>, "href" | "className" | "children">;
 
-export function Button({
-  variant = "primary",
-  size = "md",
-  className,
-  children,
-  ...props
-}: ButtonProps) {
+export function Button({ variant = "primary", size = "md", className, children, ...props }: ButtonProps) {
   return (
     <button
       className={cn(BASE, VARIANTS[variant], SIZES[size], className)}
@@ -78,7 +73,6 @@ export function LinkButton({
       </a>
     );
   }
-
   return (
     <Link href={href} className={classes} {...props}>
       {children}

@@ -102,7 +102,7 @@ export async function POST(request: Request) {
     await transporter.sendMail({
       from: `"Portfolio contact" <${user}>`,
       to: profile.email,
-      replyTo: `"${name}" <${email}>`,
+      replyTo: { name, address: email },
       subject: subject
         ? `[Portfolio] ${subject}`
         : `[Portfolio] New message from ${name}`,

@@ -7,18 +7,32 @@ import { absoluteUrl, siteUrl } from "@/lib/site";
  * crawlers that look for their own user-agent group first.
  */
 const namedCrawlers = [
+  // ChatGPT
   "GPTBot",
   "OAI-SearchBot",
   "ChatGPT-User",
+  // Claude
   "ClaudeBot",
   "Claude-User",
   "Claude-SearchBot",
   "anthropic-ai",
+  // Perplexity
   "PerplexityBot",
   "Perplexity-User",
+  // Gemini, Copilot, Apple, Meta, Amazon and others
+  "Googlebot",
   "Google-Extended",
-  "Applebot-Extended",
+  "GoogleOther",
   "Bingbot",
+  "Applebot",
+  "Applebot-Extended",
+  "Meta-ExternalAgent",
+  "Meta-ExternalFetcher",
+  "Amazonbot",
+  "DuckAssistBot",
+  "MistralAI-User",
+  "cohere-ai",
+  "YouBot",
   "CCBot",
 ];
 

@@ -4,27 +4,23 @@ import { cn } from "@/lib/utils";
 interface TagProps {
   children: ReactNode;
   className?: string;
-  tone?: "default" | "primary" | "outline";
+  tone?: "default" | "primary" | "ai" | "outline";
   size?: "sm" | "md";
 }
 
 const TONES: Record<NonNullable<TagProps["tone"]>, string> = {
   default: "border-line bg-surface text-muted",
-  primary: "border-line-strong bg-primary-soft text-primary",
+  primary: "border-primary/30 bg-primary-soft text-primary",
+  ai: "border-ai/30 bg-ai-soft text-ai",
   outline: "border-line bg-transparent text-faint",
 };
 
-export function Tag({
-  children,
-  className,
-  tone = "default",
-  size = "sm",
-}: TagProps) {
+export function Tag({ children, className, tone = "default", size = "sm" }: TagProps) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-md border font-mono leading-none",
-        size === "sm" ? "px-2 py-1 text-[11px]" : "px-2.5 py-1.5 text-xs",
+        "inline-flex items-center gap-1.5 rounded-full border font-mono leading-none whitespace-nowrap",
+        size === "sm" ? "px-2.5 py-1 text-[11px]" : "px-3 py-1.5 text-xs",
         TONES[tone],
         className
       )}
@@ -53,16 +49,31 @@ export function TagList({
     <ul className={cn("flex flex-wrap gap-1.5", className)}>
       {visible.map((item) => (
         <li key={item}>
-          <Tag tone={tone} className="chip-lift">
-            {item}
-          </Tag>
+          <Tag tone={tone}>{item}</Tag>
         </li>
       ))}
       {overflow > 0 && (
         <li>
-          <Tag tone="outline">+{overflow}</Tag>
+          <Tag tone="outline">
+            +{overflow}
+            <span className="sr-only"> more</span>
+          </Tag>
         </li>
       )}
     </ul>
+  );
+}
+
+/** Keyboard key cap. */
+export function Kbd({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <kbd
+      className={cn(
+        "inline-flex h-5 min-w-5 items-center justify-center rounded border border-line-strong bg-surface px-1 font-mono text-[10px] leading-none text-muted",
+        className
+      )}
+    >
+      {children}
+    </kbd>
   );
 }

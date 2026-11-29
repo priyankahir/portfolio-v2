@@ -14,14 +14,14 @@ export const siteConfig = {
   name: profile.name,
   shortName: "Priyank B.",
   // Kept under ~60 characters so search results don't truncate it.
-  title: `${profile.name} — ${profile.role} | React & Next.js`,
+  title: `${profile.name} — ${profile.role}`,
   description:
-    "Priyank Baldaniya is a MERN stack developer in Ahmedabad, India, building production SaaS apps with MongoDB, Express, React, Node.js and Next.js.",
+    "Priyank Baldaniya, MERN stack developer in Ahmedabad, India. Production SaaS: Express APIs, MongoDB, payments, real-time and AI features, and fast React UIs.",
   locale: "en_IN",
   language: "en",
   themeColor: {
-    light: "#f7f8fa",
-    dark: "#07090c",
+    light: "#f5f3ee",
+    dark: "#0a0b0d",
   },
   keywords: [
     "Priyank Baldaniya",
@@ -41,7 +41,7 @@ export const siteConfig = {
  * `lastModified` in the sitemap instead of the build time, so crawlers only
  * see a change when the content actually changed. Bump it when you edit them.
  */
-export const contentUpdatedAt = "2026-10-10";
+export const contentUpdatedAt = "2026-11-29";
 
 /** Builds an absolute URL from a site-relative path. */
 export function absoluteUrl(path = "/"): string {

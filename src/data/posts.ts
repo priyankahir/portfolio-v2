@@ -1,15 +1,17 @@
+import { readingMinutes } from "@/lib/notes";
 import type { Post } from "@/types";
 
-export const posts: Post[] = [
+/** Reading times are worked out below, from the text itself. */
+const articles: Omit<Post, "readingMinutes">[] = [
   {
     slug: "stripe-razorpay-nodejs-payments",
     title: "Supporting Stripe and Razorpay in One Node.js App",
     excerpt:
       "Two payment gateways, one codebase. A provider-agnostic interface, server-side verification, signed webhooks and idempotency — and why the browser never decides whether an order is paid.",
     publishedAt: "2026-09-22T09:00:00.000Z",
+    updatedAt: "2026-11-29T09:00:00.000Z",
     category: "Backend",
     tags: ["Stripe", "Razorpay", "Node.js", "Express", "Payments"],
-    readingMinutes: 9,
     featured: false,
     body: [
       {
@@ -22,56 +24,8 @@ export const posts: Post[] = [
         text: "The rest of the app should never import a gateway SDK. It talks to a `PaymentProvider`, and the provider translates between our vocabulary and the gateway's. Both gateways work in the smallest currency unit — paise and cents — so amounts stay integers end to end.",
       },
       {
-        type: "code",
-        language: "ts",
-        caption: "The contract every gateway adapter implements",
-        code: `export type ProviderName = "stripe" | "razorpay";
-
-export interface CreatePaymentInput {
-  orderId: string;
-  amount: number; // smallest unit: paise or cents
-  currency: string;
-}
-
-export interface PaymentEvent {
-  provider: ProviderName;
-  eventId: string;
-  type: "payment.succeeded" | "payment.failed" | "ignored";
-  orderId?: string;
-  providerPaymentId?: string;
-  amount?: number;
-  currency?: string;
-}
-
-export interface PaymentProvider {
-  readonly name: ProviderName;
-  createPayment(input: CreatePaymentInput): Promise<{ clientSecret?: string; providerOrderId: string }>;
-  parseWebhook(rawBody: Buffer, headers: IncomingHttpHeaders): PaymentEvent;
-}`,
-      },
-      {
         type: "paragraph",
         text: "The adapters stay small. Stripe creates a PaymentIntent and returns its client secret; Razorpay creates an order and returns its id for the checkout widget. Our own order id travels in metadata or notes, so every event that comes back can be tied to a row we created.",
-      },
-      {
-        type: "code",
-        language: "ts",
-        caption: "Creating the payment — our order id rides along in both",
-        code: `// Stripe adapter
-const intent = await stripe.paymentIntents.create(
-  { amount, currency, metadata: { orderId } },
-  { idempotencyKey: "order-" + orderId }
-);
-return { clientSecret: intent.client_secret ?? undefined, providerOrderId: intent.id };
-
-// Razorpay adapter
-const order = await razorpay.orders.create({
-  amount,
-  currency,
-  receipt: orderId,
-  notes: { orderId },
-});
-return { providerOrderId: order.id };`,
       },
       { type: "heading", level: 2, text: "The client is never the source of truth" },
       {
@@ -87,27 +41,6 @@ return { providerOrderId: order.id };`,
         ],
       },
       {
-        type: "code",
-        language: "ts",
-        caption: "Verifying Razorpay's checkout signature on the server",
-        code: `import crypto from "node:crypto";
-
-export function verifyRazorpayCheckout(
-  razorpayOrderId: string,
-  razorpayPaymentId: string,
-  signature: string
-): boolean {
-  const expected = crypto
-    .createHmac("sha256", process.env.RAZORPAY_KEY_SECRET!)
-    .update(razorpayOrderId + "|" + razorpayPaymentId)
-    .digest("hex");
-
-  const a = Buffer.from(expected);
-  const b = Buffer.from(signature);
-  return a.length === b.length && crypto.timingSafeEqual(a, b);
-}`,
-      },
-      {
         type: "callout",
         tone: "warn",
         text: "Compare signatures with `crypto.timingSafeEqual`, not `===`. A plain string comparison returns early on the first mismatched character, which leaks timing information to anyone probing the endpoint.",
@@ -117,66 +50,10 @@ export function verifyRazorpayCheckout(
         type: "paragraph",
         text: "Both gateways sign the exact bytes they send. If `express.json()` parses the body before your handler sees it, the bytes are gone and every signature check fails. Mount the webhook route with `express.raw()` before the global JSON parser.",
       },
-      {
-        type: "code",
-        language: "ts",
-        caption: "Signature checks on the raw request body",
-        code: `app.post("/webhooks/:provider", express.raw({ type: "application/json" }), handleWebhook);
-app.use(express.json());
-
-// Stripe adapter
-parseWebhook(rawBody, headers) {
-  const event = stripe.webhooks.constructEvent(
-    rawBody,
-    headers["stripe-signature"] as string,
-    process.env.STRIPE_WEBHOOK_SECRET!
-  );
-  // ...map payment_intent.succeeded / payment_intent.payment_failed
-}
-
-// Razorpay adapter
-parseWebhook(rawBody, headers) {
-  const expected = crypto
-    .createHmac("sha256", process.env.RAZORPAY_WEBHOOK_SECRET!)
-    .update(rawBody)
-    .digest("hex");
-  if (!safeEqual(expected, String(headers["x-razorpay-signature"] ?? ""))) {
-    throw new Error("invalid_signature");
-  }
-  const body = JSON.parse(rawBody.toString("utf8"));
-  // ...map payment.captured / payment.failed
-}`,
-      },
       { type: "heading", level: 2, text: "Idempotency, because gateways retry" },
       {
         type: "paragraph",
         text: "Webhooks are delivered at least once, not exactly once. A slow response, a deploy mid-request or a network blip and the same event arrives again. Treat duplicate delivery as normal, and make processing an event twice produce the same result as processing it once.",
-      },
-      {
-        type: "code",
-        language: "ts",
-        caption: "Record the event first; let a unique index reject repeats",
-        code: `export async function applyPaymentEvent(event: PaymentEvent) {
-  try {
-    await ProcessedEvent.create({ provider: event.provider, eventId: event.eventId });
-  } catch (err) {
-    if ((err as { code?: number }).code === 11000) return; // already handled
-    throw err;
-  }
-
-  if (event.type !== "payment.succeeded" || !event.orderId) return;
-
-  const order = await Order.findById(event.orderId).lean();
-  if (!order || order.amount !== event.amount || order.currency !== event.currency) {
-    throw new Error("payment_mismatch");
-  }
-
-  // Conditional update: only a pending order can become paid
-  await Order.updateOne(
-    { _id: order._id, status: "pending" },
-    { $set: { status: "paid", paidVia: event.provider, providerPaymentId: event.providerPaymentId } }
-  );
-}`,
       },
       {
         type: "paragraph",
@@ -200,9 +77,9 @@ parseWebhook(rawBody, headers) {
     excerpt:
       "Start with the queries, not the entities. Embedding vs referencing, compound indexes that match real filters and sorts, .lean(), cursor pagination and explain(), with an order and inventory example.",
     publishedAt: "2026-08-26T09:00:00.000Z",
+    updatedAt: "2026-11-29T09:00:00.000Z",
     category: "Databases",
     tags: ["MongoDB", "Mongoose", "Node.js", "Schema Design", "Performance"],
-    readingMinutes: 8,
     featured: false,
     body: [
       {
@@ -230,31 +107,6 @@ parseWebhook(rawBody, headers) {
         type: "paragraph",
         text: "Line items belong inside the order. They're always read with it, there's a sensible upper limit on how many one order has, and — crucially — they should be a snapshot. The price and product name at the moment of purchase are facts about the order, not live references to a product that may change tomorrow.",
       },
-      {
-        type: "code",
-        language: "ts",
-        caption: "Embedded snapshot for line items, reference for the buyer",
-        code: `const lineItemSchema = new Schema(
-  {
-    productId: { type: Schema.Types.ObjectId, ref: "Product", required: true },
-    sku: { type: String, required: true },
-    name: { type: String, required: true }, // snapshot
-    unitPrice: { type: Number, required: true }, // snapshot, smallest unit
-    quantity: { type: Number, required: true, min: 1 },
-  },
-  { _id: false }
-);
-
-const orderSchema = new Schema(
-  {
-    buyerId: { type: Schema.Types.ObjectId, ref: "Buyer", required: true },
-    status: { type: String, enum: ["pending", "confirmed", "shipped", "cancelled"], required: true },
-    items: { type: [lineItemSchema], required: true },
-    total: { type: Number, required: true },
-  },
-  { timestamps: true }
-);`,
-      },
       { type: "heading", level: 2, text: "Reference what grows or changes independently" },
       {
         type: "paragraph",
@@ -265,62 +117,15 @@ const orderSchema = new Schema(
         type: "paragraph",
         text: "Stock is the hottest write path, so it gets the smallest document: one per product per warehouse. Reserving stock becomes a conditional `$inc` whose `available: { $gte: quantity }` filter prevents overselling — the check and the decrement are one atomic operation, so two concurrent purchases can't both pass. A transaction then makes a multi-product purchase all-or-nothing, though it needs a replica set, which is worth knowing before local development surprises you.",
       },
-      {
-        type: "code",
-        language: "ts",
-        caption: "Reserve every line or none of them",
-        code: `await mongoose.connection.transaction(async (session) => {
-  for (const item of items) {
-    const result = await Inventory.updateOne(
-      { productId: item.productId, warehouseId, available: { $gte: item.quantity } },
-      { $inc: { available: -item.quantity, reserved: item.quantity } },
-      { session }
-    );
-    if (result.modifiedCount === 0) {
-      throw new OutOfStockError(item.productId);
-    }
-  }
-  await Order.create([orderDoc], { session });
-});`,
-      },
       { type: "heading", level: 2, text: "Index for the query you actually run" },
       {
         type: "paragraph",
-        text: "A compound index helps only if its field order matches the query. The guideline I follow is equality, sort, range: fields matched exactly first, then the sort fields, then anything filtered by a range. Separate single-field indexes on the same fields look similar but behave very differently — MongoDB will typically pick one, scan more than it needs and sort the rest in memory. For pattern one — a buyer's orders by status, newest first — that gives:",
-      },
-      {
-        type: "code",
-        language: "ts",
-        caption: "Equality fields, then the sort — in the same direction the query sorts",
-        code: `orderSchema.index({ buyerId: 1, status: 1, createdAt: -1, _id: -1 });
-inventorySchema.index({ productId: 1, warehouseId: 1 }, { unique: true });`,
+        text: "A compound index helps only if its field order matches the query. The guideline I follow is equality, sort, range: fields matched exactly first, then the sort fields, then anything filtered by a range. Separate single-field indexes on the same fields look similar but behave very differently — MongoDB will typically pick one, scan more than it needs and sort the rest in memory. For pattern one — a buyer's orders by status, newest first — that means one index on `buyerId`, then `status`, then `createdAt` and `_id`, both descending to match the sort.",
       },
       { type: "heading", level: 2, text: "Paginate with a cursor and read lean" },
       {
         type: "paragraph",
         text: "`skip()` still walks past every skipped document, so page 200 costs far more than page 1. Keyset pagination — 'give me the next 20 after this one' — uses the same index for every page. And for read-only list endpoints, `.lean()` returns plain objects instead of full Mongoose documents, skipping hydration you'd never use.",
-      },
-      {
-        type: "code",
-        language: "ts",
-        caption: "Cursor pagination on (createdAt, _id), projected and lean",
-        code: `const filter: Record<string, unknown> = { buyerId, status };
-
-if (cursor) {
-  filter.$or = [
-    { createdAt: { $lt: cursor.createdAt } },
-    { createdAt: cursor.createdAt, _id: { $lt: cursor.id } },
-  ];
-}
-
-const rows = await Order.find(filter)
-  .sort({ createdAt: -1, _id: -1 })
-  .limit(limit + 1)
-  .select("status total createdAt")
-  .lean();
-
-const hasMore = rows.length > limit;
-const page = hasMore ? rows.slice(0, limit) : rows;`,
       },
       {
         type: "paragraph",
@@ -344,9 +149,9 @@ const page = hasMore ? rows.slice(0, limit) : rows;`,
     excerpt:
       "An AI assistant needs a way out. How I build live AI-to-human support handoff with Socket.IO and Express: a room per conversation, agent availability, reconnection and MongoDB persistence.",
     publishedAt: "2026-08-04T09:00:00.000Z",
+    updatedAt: "2026-11-29T09:00:00.000Z",
     category: "Backend",
     tags: ["Socket.IO", "Node.js", "Express", "MongoDB", "Real-Time"],
-    readingMinutes: 9,
     featured: true,
     body: [
       {
@@ -358,73 +163,12 @@ const page = hasMore ? rows.slice(0, limit) : rows;`,
         type: "paragraph",
         text: "A Socket.IO connection is a second front door to the API, and it needs the same lock. I verify the JWT once in connection middleware and attach the claims to `socket.data`, so every event handler knows who is talking and which tenant they belong to.",
       },
-      {
-        type: "code",
-        language: "ts",
-        caption: "Socket.IO middleware runs once per connection",
-        code: `const io = new Server(httpServer, {
-  cors: { origin: process.env.APP_ORIGIN, credentials: true },
-  connectionStateRecovery: { maxDisconnectionDuration: 2 * 60 * 1000 },
-});
-
-io.use((socket, next) => {
-  try {
-    const token = socket.handshake.auth.token as string;
-    socket.data.user = jwt.verify(token, process.env.JWT_SECRET!) as AuthClaims;
-    next();
-  } catch {
-    next(new Error("unauthorised"));
-  }
-});`,
-      },
       { type: "heading", level: 2, text: "One room per conversation" },
       {
         type: "paragraph",
         text: "Each conversation maps to a room. The customer joins it when the chat opens; the agent joins it when assigned. Broadcasting to the room reaches everyone in that conversation and nobody else. The important part is that joining is a checked operation — a client asking to join a room is a request, not a right.",
       },
-      {
-        type: "code",
-        language: "ts",
-        caption: "Join only conversations you belong to, in your own tenant",
-        code: `const room = (conversationId: string) => "conversation:" + conversationId;
-
-io.on("connection", (socket) => {
-  const { userId, tenantId } = socket.data.user;
-
-  socket.on("conversation:join", async (conversationId: string, ack) => {
-    const allowed = await Conversation.exists({
-      _id: conversationId,
-      tenantId,
-      $or: [{ customerId: userId }, { agentId: userId }],
-    });
-    if (!allowed) return ack({ ok: false });
-
-    await socket.join(room(conversationId));
-    ack({ ok: true });
-  });
-});`,
-      },
       { type: "heading", level: 2, text: "Persist first, then broadcast" },
-      {
-        type: "code",
-        language: "ts",
-        caption: "A client-generated id makes retries safe",
-        code: `socket.on("message:send", async ({ conversationId, clientId, text }, ack) => {
-  if (!socket.rooms.has(room(conversationId))) {
-    return ack({ ok: false, error: "not_joined" });
-  }
-
-  // Unique index on { conversationId, clientId } turns a resend into a no-op
-  const message = await Message.findOneAndUpdate(
-    { conversationId, clientId },
-    { $setOnInsert: { conversationId, clientId, text, senderId: userId, tenantId } },
-    { upsert: true, new: true }
-  );
-
-  io.to(room(conversationId)).emit("message:new", message);
-  ack({ ok: true, id: message._id });
-});`,
-      },
       {
         type: "paragraph",
         text: "Every message is written to MongoDB before it's emitted; reverse the order and a crash between the two leaves participants having seen a message that isn't in the transcript — exactly the record a compliance product can't afford to lose. The `clientId` is generated in the browser when the user hits send. If the acknowledgement never arrives and the client retries, the upsert finds the existing message instead of creating a duplicate. The UI keys optimistic messages on the same id, so the confirmed message replaces the pending one rather than appearing twice.",
@@ -434,52 +178,15 @@ io.on("connection", (socket) => {
         type: "paragraph",
         text: "Assigning an agent sounds like 'find someone who's free'. Under concurrency, two handoffs can find the same free agent at the same moment, so the assignment has to be a single atomic operation that both checks capacity and claims it. Sorting by current load, then by who was assigned longest ago, spreads conversations fairly without a separate scheduler; releasing capacity when a conversation closes is the mirror image, a guarded `$inc` of minus one.",
       },
-      {
-        type: "code",
-        language: "ts",
-        caption: "Find and claim an agent in one atomic step",
-        code: `const agent = await Agent.findOneAndUpdate(
-  { tenantId, status: "available", activeChats: { $lt: MAX_CHATS_PER_AGENT } },
-  { $inc: { activeChats: 1 }, $set: { lastAssignedAt: new Date() } },
-  { sort: { activeChats: 1, lastAssignedAt: 1 }, new: true }
-);`,
-      },
       { type: "heading", level: 3, text: "Presence needs a grace period" },
       {
         type: "paragraph",
-        text: "Agents open several tabs, laptops sleep, and Wi-Fi drops for a few seconds. Marking an agent offline on the first `disconnect` event makes them flicker in and out of the queue. Instead, each agent's sockets also join a personal room, and on disconnect I wait briefly and check whether any socket remains before changing their status. On a single Node process this works as written; across several instances, rooms and `fetchSockets()` need a Socket.IO adapter so every instance sees the same connections.",
-      },
-      {
-        type: "code",
-        language: "ts",
-        code: `socket.on("disconnect", () => {
-  setTimeout(async () => {
-    const remaining = await io.in("agent:" + userId).fetchSockets();
-    if (remaining.length === 0) {
-      await Agent.updateOne({ _id: userId }, { $set: { status: "offline" } });
-    }
-  }, 30_000);
-});`,
+        text: "Agents open several tabs, laptops sleep, and Wi-Fi drops for a few seconds. Marking an agent offline on the first `disconnect` event makes them flicker in and out of the queue. Instead, each agent's sockets also join a personal room, and on disconnect I wait briefly and check whether any socket remains before changing their status. On a single Node process that's enough; across several instances, rooms and `fetchSockets()` need a Socket.IO adapter so every instance sees the same connections.",
       },
       { type: "heading", level: 2, text: "Reconnection without lost messages" },
       {
         type: "paragraph",
         text: "Socket.IO reconnects automatically, but a reconnected socket is a new socket: it's in no rooms and missed whatever was sent while it was away. Connection state recovery covers short drops. For longer ones, the client rejoins and fetches anything newer than the last message it has, over plain REST.",
-      },
-      {
-        type: "code",
-        language: "ts",
-        caption: "Client side: rejoin and backfill on every reconnect",
-        code: `socket.on("connect", async () => {
-  if (socket.recovered) return; // rooms and missed events restored
-
-  await socket.emitWithAck("conversation:join", conversationId);
-  const missed = await api.get<Message[]>(
-    "/conversations/" + conversationId + "/messages",
-    { params: { after: lastMessageId } }
-  );
-  mergeMessages(missed);
-});`,
       },
       { type: "heading", level: 2, text: "When nobody is free" },
       {
@@ -503,9 +210,9 @@ io.on("connection", (socket) => {
     excerpt:
       "One missing filter and a tenant can read another's data. The layered approach I use in MERN SaaS apps: tenantId on every document, JWT claims, Express guards and scoped Mongoose queries.",
     publishedAt: "2026-07-07T09:00:00.000Z",
+    updatedAt: "2026-11-29T09:00:00.000Z",
     category: "Architecture",
     tags: ["MERN", "Node.js", "MongoDB", "Express", "Security"],
-    readingMinutes: 8,
     featured: true,
     body: [
       {
@@ -517,97 +224,20 @@ io.on("connection", (socket) => {
         type: "paragraph",
         text: "I use a shared database with a `tenantId` field on every tenant-owned document, rather than a database per tenant. It keeps deployments, migrations and indexes simple. The cost is that isolation becomes your code's job — so the field is added by a schema plugin, required, and leads every compound index.",
       },
-      {
-        type: "code",
-        language: "ts",
-        caption: "A plugin so no model can forget the field",
-        code: `export function tenantScoped(schema: Schema) {
-  schema.add({
-    tenantId: { type: Schema.Types.ObjectId, ref: "Tenant", required: true, immutable: true },
-  });
-  schema.index({ tenantId: 1 });
-}
-
-incidentSchema.plugin(tenantScoped);
-incidentSchema.index({ tenantId: 1, status: 1, createdAt: -1 });`,
-      },
       { type: "heading", level: 2, text: "Keep JWT claims small and boring" },
       {
         type: "paragraph",
         text: "The token carries identity, not authority: the user id, their tenant and their role. Permissions are derived on the server from the role, so changing what a role can do doesn't require every user to log in again, and a token can't be crafted to claim a permission that the role map doesn't grant.",
-      },
-      {
-        type: "code",
-        language: "ts",
-        caption: "Authenticate once, attach claims to the request",
-        code: `export interface AuthClaims {
-  sub: string;
-  tenantId: string;
-  role: "admin" | "franchisor" | "franchisee";
-}
-
-export function authenticate(req: Request, res: Response, next: NextFunction) {
-  const header = req.headers.authorization;
-  if (!header?.startsWith("Bearer ")) {
-    res.status(401).json({ error: "unauthenticated" });
-    return;
-  }
-  try {
-    req.auth = jwt.verify(header.slice(7), process.env.JWT_SECRET!) as AuthClaims;
-    next();
-  } catch {
-    res.status(401).json({ error: "unauthenticated" });
-  }
-}`,
       },
       { type: "heading", level: 2, text: "Guard routes by permission, not by role" },
       {
         type: "paragraph",
         text: "Checking `role === \"admin\"` in a route spreads the access model across dozens of files. Checking a named permission keeps the model in one map, where a reviewer can read who can do what in a single screen.",
       },
-      {
-        type: "code",
-        language: "ts",
-        caption: "One map, one middleware factory",
-        code: `const permissions = {
-  admin: ["orders:read", "orders:write", "users:manage", "payouts:read"],
-  franchisor: ["orders:read", "orders:write", "payouts:read"],
-  franchisee: ["orders:read"],
-} as const satisfies Record<AuthClaims["role"], readonly string[]>;
-
-export type Permission = (typeof permissions)[keyof typeof permissions][number];
-
-export const can = (role: AuthClaims["role"], permission: Permission) =>
-  (permissions[role] as readonly string[]).includes(permission);
-
-export const requirePermission =
-  (permission: Permission) => (req: Request, res: Response, next: NextFunction) => {
-    if (!req.auth || !can(req.auth.role, permission)) {
-      res.status(403).json({ error: "forbidden" });
-      return;
-    }
-    next();
-  };
-
-router.get("/orders", authenticate, requirePermission("orders:read"), listOrders);`,
-      },
       { type: "heading", level: 2, text: "Make unscoped queries fail loudly" },
       {
         type: "paragraph",
         text: "Route guards answer 'may this user do this kind of thing?'. They don't answer 'which records?'. For that, every query on a tenant-scoped model must include the tenant — and I'd rather a forgotten filter throw in development than leak in production.",
-      },
-      {
-        type: "code",
-        language: "ts",
-        caption: "Query middleware that refuses to run without a tenant",
-        code: `schema.pre(
-  ["find", "findOne", "countDocuments", "updateOne", "updateMany", "deleteOne", "deleteMany", "findOneAndUpdate"],
-  function () {
-    if (!this.getFilter().tenantId) {
-      throw new Error("Unscoped query on tenant model: " + this.model.modelName);
-    }
-  }
-);`,
       },
       {
         type: "paragraph",
@@ -623,36 +253,10 @@ router.get("/orders", authenticate, requirePermission("orders:read"), listOrders
         type: "paragraph",
         text: "In the franchise platform, roles didn't only change what you could do — they changed what you could see. A franchisor sees all of their outlets; a franchisee sees only their own. I build that as one function that turns claims into a base filter, and every list endpoint starts from it rather than assembling its own.",
       },
-      {
-        type: "code",
-        language: "ts",
-        code: `export function baseFilter(auth: AuthClaims & { outletId?: string }) {
-  const filter: Record<string, unknown> = { tenantId: auth.tenantId };
-  if (auth.role === "franchisee") filter.outletId = auth.outletId;
-  return filter;
-}
-
-const orders = await Order.find({ ...baseFilter(req.auth), status }).lean();`,
-      },
       { type: "heading", level: 2, text: "Mirror permissions in the React UI" },
       {
         type: "paragraph",
         text: "The client fetches the current user's permissions from a `/me` endpoint — computed by the same map the server uses — and exposes them through a small hook. Buttons, menu items and whole routes render based on it, so nobody is shown an action that will only fail with a 403.",
-      },
-      {
-        type: "code",
-        language: "tsx",
-        caption: "UI checks are for experience; the server is for security",
-        code: `export function useCan(permission: Permission) {
-  const { data } = useQuery({ queryKey: ["me"], queryFn: fetchMe, staleTime: 5 * 60_000 });
-  return data?.permissions.includes(permission) ?? false;
-}
-
-function OrderActions({ order }: { order: Order }) {
-  const canWrite = useCan("orders:write");
-  if (!canWrite) return null;
-  return <Button onClick={() => approve(order.id)}>Approve</Button>;
-}`,
       },
       {
         type: "paragraph",
@@ -666,9 +270,9 @@ function OrderActions({ order }: { order: Order }) {
     excerpt:
       "Most React state bugs come from one mistake: treating data you fetched as if you owned it. Here's the split that fixed it for me — TanStack Query for server state, Zustand for everything else.",
     publishedAt: "2026-06-18T09:00:00.000Z",
+    updatedAt: "2026-11-29T09:00:00.000Z",
     category: "Architecture",
     tags: ["React", "TanStack Query", "Zustand", "State Management"],
-    readingMinutes: 7,
     featured: true,
     body: [
       {
@@ -699,31 +303,8 @@ function OrderActions({ order }: { order: Order }) {
         text: "Server state goes to TanStack Query. The query key is the identity of the data, and everything — deduplication, background refetch, garbage collection — follows from getting that key right.",
       },
       {
-        type: "code",
-        language: "tsx",
-        caption: "Server state — the cache owns it",
-        code: `export function useIncidents(filters: IncidentFilters) {
-  return useQuery({
-    queryKey: ["incidents", filters],
-    queryFn: () => api.get<Incident[]>("/incidents", { params: filters }),
-    staleTime: 30_000,
-  });
-}`,
-      },
-      {
         type: "paragraph",
-        text: "Client state goes to Zustand — small, flat, and holding only things the browser is authoritative about. Note what is absent here: no `incidents` array, no `isLoading`, no `error`.",
-      },
-      {
-        type: "code",
-        language: "ts",
-        caption: "Client state — you own it",
-        code: `export const useIncidentUi = create<IncidentUiState>((set) => ({
-  filters: { status: "open", page: 1 },
-  selectedId: null,
-  setFilters: (filters) => set({ filters, page: 1 }),
-  select: (selectedId) => set({ selectedId }),
-}));`,
+        text: "Client state goes to Zustand — small, flat, and holding only things the browser is authoritative about. What it leaves out matters most: no `incidents` array, no `isLoading`, no `error`.",
       },
       {
         type: "paragraph",
@@ -745,16 +326,6 @@ function OrderActions({ order }: { order: Order }) {
         text: "Copying query results into local state on mount. The moment you write `useEffect(() => setRows(data), [data])`, you've made a second source of truth and handed yourself the synchronisation problem you were trying to avoid. If you need a derived shape, derive it during render or with `select` — don't store it.",
       },
       {
-        type: "code",
-        language: "tsx",
-        caption: "Derive, don't duplicate",
-        code: `const { data: openCount } = useQuery({
-  queryKey: ["incidents", filters],
-  queryFn: fetchIncidents,
-  select: (rows) => rows.filter((r) => r.status === "open").length,
-});`,
-      },
-      {
         type: "paragraph",
         text: "Draw the line once, and most of the state bugs you were budgeting time for simply stop happening.",
       },
@@ -766,9 +337,9 @@ function OrderActions({ order }: { order: Order }) {
     excerpt:
       "Retrieval and prompting get all the attention, but the interface decides whether users trust the answer. Notes from building a Claude-powered assistant inside a compliance platform.",
     publishedAt: "2026-05-27T09:00:00.000Z",
+    updatedAt: "2026-11-29T09:00:00.000Z",
     category: "AI Engineering",
     tags: ["Claude API", "RAG", "React", "Streaming"],
-    readingMinutes: 8,
     featured: true,
     body: [
       {
@@ -791,17 +362,6 @@ function OrderActions({ order }: { order: Order }) {
           "Keep the stop button visible for the whole stream. Being able to cancel is what makes a slow answer tolerable.",
           "Never auto-scroll if the user has scrolled up. Pin to bottom only while they're already at the bottom.",
         ],
-      },
-      {
-        type: "code",
-        language: "ts",
-        caption: "Only follow the stream when the user hasn't taken over",
-        code: `const atBottom =
-  el.scrollHeight - el.scrollTop - el.clientHeight < 48;
-
-if (atBottom) {
-  el.scrollTop = el.scrollHeight;
-}`,
       },
       { type: "heading", level: 2, text: "Show the retrieval, not just the answer" },
       {
@@ -854,9 +414,9 @@ if (atBottom) {
     excerpt:
       "When every client wants a different questionnaire, hard-coded forms mean a release per client. Here's how a schema-driven renderer with conditional logic replaced that.",
     publishedAt: "2026-04-14T09:00:00.000Z",
+    updatedAt: "2026-11-29T09:00:00.000Z",
     category: "React",
     tags: ["React", "Forms", "TypeScript", "Architecture"],
-    readingMinutes: 6,
     featured: true,
     body: [
       {
@@ -869,43 +429,13 @@ if (atBottom) {
       },
       { type: "heading", level: 2, text: "The schema is the contract" },
       {
-        type: "code",
-        language: "ts",
-        caption: "A field describes itself, including when it exists",
-        code: `type Field = {
-  id: string;
-  label: string;
-  type: "text" | "number" | "select" | "radio" | "date";
-  required?: boolean;
-  options?: { label: string; value: string }[];
-  /** Field renders only when this evaluates true */
-  visibleWhen?: Condition;
-};
-
-type Condition =
-  | { field: string; equals: string | number | boolean }
-  | { field: string; oneOf: (string | number)[] }
-  | { all: Condition[] }
-  | { any: Condition[] };`,
-      },
-      {
         type: "paragraph",
-        text: "Making `visibleWhen` a recursive union rather than a string expression is the decision that matters. It's serialisable, it's type-checked, and you never end up running `eval` on customer-authored data.",
+        text: "Each field describes itself: its id, label and type, whether it's required, its options, and an optional `visibleWhen` condition that decides when it appears. A condition checks another field's answer, or combines other conditions with all or any. Making `visibleWhen` a recursive union rather than a string expression is the decision that matters. It's serialisable, it's type-checked, and you never end up running `eval` on customer-authored data.",
       },
       { type: "heading", level: 2, text: "Evaluating conditions" },
       {
-        type: "code",
-        language: "ts",
-        code: `function matches(cond: Condition, values: FormValues): boolean {
-  if ("all" in cond) return cond.all.every((c) => matches(c, values));
-  if ("any" in cond) return cond.any.some((c) => matches(c, values));
-  if ("oneOf" in cond) return cond.oneOf.includes(values[cond.field]);
-  return values[cond.field] === cond.equals;
-}`,
-      },
-      {
         type: "paragraph",
-        text: "Twelve lines, no dependencies, fully testable in isolation. Almost every conditional-form requirement I've been handed decomposes into this.",
+        text: "The evaluator is one small recursive function. All needs every condition to pass and any needs just one; otherwise it compares a single answer. It has no dependencies and is easy to test on its own. Almost every conditional-form requirement I've been handed decomposes into this.",
       },
       { type: "heading", level: 2, text: "The trap: hidden fields keep their values" },
       {
@@ -916,20 +446,6 @@ type Condition =
         type: "callout",
         tone: "warn",
         text: "Decide explicitly whether hidden fields are pruned before submit, and validate only the visible set. Otherwise a required field the user can't see will block a form with no visible error.",
-      },
-      {
-        type: "code",
-        language: "ts",
-        caption: "Validate and submit only what's on screen",
-        code: `const visible = fields.filter(
-  (f) => !f.visibleWhen || matches(f.visibleWhen, values)
-);
-
-const payload = Object.fromEntries(
-  visible.map((f) => [f.id, values[f.id]])
-);
-
-await schemaFor(visible).validate(payload, { abortEarly: false });`,
       },
       { type: "heading", level: 2, text: "Keep the registry boring" },
       {
@@ -948,9 +464,9 @@ await schemaFor(visible).validate(payload, { abortEarly: false });`,
     excerpt:
       "Most performance advice assumes a marketing page. Dashboards fail differently — INP from heavy re-renders, CLS from async widgets, and a bundle nobody audits. What actually moved the numbers.",
     publishedAt: "2026-03-09T09:00:00.000Z",
+    updatedAt: "2026-11-29T09:00:00.000Z",
     category: "Performance",
     tags: ["Performance", "React", "Next.js", "Core Web Vitals"],
-    readingMinutes: 7,
     featured: false,
     body: [
       {
@@ -972,21 +488,8 @@ await schemaFor(visible).validate(payload, { abortEarly: false });`,
         ],
       },
       {
-        type: "code",
-        language: "tsx",
-        caption: "Instant input, debounced fetch",
-        code: `const [text, setText] = useState("");
-const deferred = useDeferredValue(text);
-
-const { data } = useQuery({
-  queryKey: ["rows", deferred],
-  queryFn: () => fetchRows(deferred),
-  placeholderData: keepPreviousData,
-});`,
-      },
-      {
         type: "paragraph",
-        text: "`keepPreviousData` matters more than it looks. Without it, every keystroke empties the table and refills it — which is both a layout shift and a visual stutter.",
+        text: "In TanStack Query, `keepPreviousData` matters more than it looks. Without it, every keystroke empties the table and refills it — which is both a layout shift and a visual stutter.",
       },
       { type: "heading", level: 2, text: "CLS comes from your own widgets" },
       {
@@ -1031,7 +534,6 @@ const { data } = useQuery({
     publishedAt: "2026-02-02T09:00:00.000Z",
     category: "Craft",
     tags: ["UI", "Figma", "Accessibility", "Frontend"],
-    readingMinutes: 5,
     featured: false,
     body: [
       {
@@ -1080,6 +582,11 @@ const { data } = useQuery({
     ],
   },
 ];
+
+export const posts: Post[] = articles.map((article) => ({
+  ...article,
+  readingMinutes: readingMinutes(article.body),
+}));
 
 export const featuredPosts = posts.filter((post) => post.featured);
 

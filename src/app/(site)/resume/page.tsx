@@ -1,14 +1,14 @@
 import { ArrowUpRight, Download, Mail, MapPin, Phone } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Reveal } from "@/components/animations/Reveal";
 import { LinkButton } from "@/components/ui/Button";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Section } from "@/components/ui/Section";
 import { SocialIcon } from "@/components/ui/SocialIcon";
 import { education, experiences } from "@/data/experience";
-import { profile, stats } from "@/data/profile";
+import { profile } from "@/data/profile";
+import { stats } from "@/data/stats";
 import { projects } from "@/data/projects";
 import { skillGroups } from "@/data/skills";
 import { experienceStat, getExperience } from "@/lib/experience";
@@ -72,17 +72,17 @@ export default function ResumePage() {
 
       <Section className="print:py-0">
         {/* The résumé itself — one document card, laid out like a printed CV. */}
-        <Reveal>
+        <div>
           <article className="panel-solid mx-auto max-w-5xl overflow-hidden print:border-0 print:shadow-none">
             {/* ---- Document header ---- */}
             <header className="relative border-b border-line px-5 py-7 sm:px-8 sm:py-9 lg:px-10 lg:py-10">
               <span
                 aria-hidden="true"
-                className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-primary via-accent to-transparent"
+                className="absolute inset-x-0 top-0 h-px bg-primary"
               />
               <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
                 <div>
-                  <h2 className="text-[1.75rem] font-semibold leading-tight tracking-tight sm:text-4xl">
+                  <h2 className="display text-d3 text-fg">
                     {profile.name}
                   </h2>
                   <p className="mt-2 text-base text-primary sm:text-lg">{profile.role}</p>
@@ -121,13 +121,13 @@ export default function ResumePage() {
               </div>
 
               {/* Quick facts */}
-              <dl className="mt-7 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line md:grid-cols-4">
-                {quickFacts.map((stat) => (
-                  <div key={stat.label} className="bg-elevated px-4 py-3">
-                    <dt className="font-mono text-[10px] uppercase tracking-widest text-faint">
+              <dl className="mt-7 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line md:grid-cols-5">
+                {quickFacts.map((stat, index) => (
+                  <div key={stat.label} className={`bg-elevated px-4 py-3 ${index === 0 ? "col-span-2 md:col-span-1" : ""}`}>
+                    <dt className="label">
                       {stat.label}
                     </dt>
-                    <dd className="mt-1 font-display text-lg font-semibold">
+                    <dd className="display mt-1 text-[1.75rem] leading-none text-fg">
                       {stat.value}
                       {stat.suffix && <span className="text-primary">{stat.suffix}</span>}
                     </dd>
@@ -265,10 +265,10 @@ export default function ResumePage() {
               </ResumeRow>
             </div>
           </article>
-        </Reveal>
+        </div>
 
         {/* Closing call to action */}
-        <div className="mx-auto mt-8 flex max-w-5xl flex-col items-start gap-4 rounded-[var(--radius-panel)] border border-line-strong bg-primary-soft p-6 sm:flex-row sm:items-center sm:justify-between print:hidden">
+        <div className="mx-auto mt-8 flex max-w-5xl flex-col items-start gap-4 rounded-[var(--radius-panel)] border border-line bg-surface p-6 sm:flex-row sm:items-center sm:justify-between print:hidden">
           <p className="text-sm text-fg">
             <span className="font-semibold">{profile.availability.label}.</span>{" "}
             <span className="text-muted">Happy to share more detail on any role or project.</span>
@@ -292,7 +292,7 @@ export default function ResumePage() {
 function ResumeRow({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="grid gap-4 px-5 py-7 sm:px-8 sm:py-8 lg:grid-cols-[10rem_minmax(0,1fr)] lg:gap-10 lg:px-10">
-      <h2 className="font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-primary lg:pt-1">
+      <h2 className="label text-primary lg:pt-1">
         {title}
       </h2>
       <div className="min-w-0">{children}</div>

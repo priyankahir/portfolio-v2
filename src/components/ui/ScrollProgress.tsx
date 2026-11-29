@@ -1,21 +1,14 @@
-"use client";
-
-import { m, useScroll, useSpring } from "framer-motion";
-
-/** Reading-progress bar pinned under the header. Used on article pages. */
+/**
+ * Reading-progress bar for article pages. Pure CSS: a scroll-driven
+ * animation scales the bar with the document scroll, so it ships no
+ * JavaScript and never touches the main thread. Browsers without
+ * `animation-timeline` simply don't show it.
+ */
 export function ScrollProgress() {
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, {
-    stiffness: 220,
-    damping: 34,
-    restDelta: 0.001,
-  });
-
   return (
-    <m.div
+    <div
       aria-hidden="true"
-      style={{ scaleX }}
-      className="fixed inset-x-0 top-0 z-[60] h-0.5 origin-left bg-gradient-to-r from-primary to-accent"
+      className="scroll-progress pointer-events-none fixed inset-x-0 top-0 z-[60] h-0.5 origin-left bg-primary"
     />
   );
 }

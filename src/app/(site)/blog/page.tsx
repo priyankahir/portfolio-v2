@@ -1,13 +1,8 @@
-import { PostList } from "@/components/blog/PostList";
+import { NoteFilter } from "@/components/blog/NoteFilter";
 import { JsonLd } from "@/components/ui/JsonLd";
-import { PageHeader } from "@/components/ui/PageHeader";
-import { Section } from "@/components/ui/Section";
 import { postCategories, sortedPosts } from "@/data/posts";
-import {
-  breadcrumbSchema,
-  collectionPageSchema,
-  jsonLdGraph,
-} from "@/lib/json-ld";
+import { breadcrumbSchema, collectionPageSchema, jsonLdGraph } from "@/lib/json-ld";
+import { toNote } from "@/lib/notes";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata = buildMetadata({
@@ -34,8 +29,7 @@ export default function BlogPage() {
           ]),
           collectionPageSchema({
             name: "Blog",
-            description:
-              "Articles on full stack architecture, AI interfaces and web performance.",
+            description: "Articles on full stack architecture, AI interfaces and web performance.",
             path: "/blog",
             items: sortedPosts.map((post) => ({
               name: post.title,
@@ -45,19 +39,25 @@ export default function BlogPage() {
         )}
       />
 
-      <PageHeader
-        eyebrow="Blog"
-        title="Writing"
-        description="Things I worked out on the job and wrote down so I'd remember them — state architecture, AI interfaces, dynamic forms, and why dashboard performance is its own problem."
-        crumbs={[
-          { name: "Home", path: "/" },
-          { name: "Blog", path: "/blog" },
-        ]}
-      />
+      <div className="relative">
+        <div aria-hidden="true" className="bg-hex mask-fade-y pointer-events-none absolute inset-x-0 top-0 h-136" />
 
-      <Section>
-        <PostList posts={sortedPosts} categories={postCategories} />
-      </Section>
+        <div className="container-page relative pt-32 pb-20 md:pt-40 md:pb-32">
+          {/* The heading is the page's largest text, so it never animates. */}
+          <header className="mb-12 flex flex-col justify-between gap-6 md:mb-16 lg:flex-row lg:items-end">
+            <h1 className="display text-d2 text-fg">
+              Field notes
+              <br />
+              <em>from the hive.</em>
+            </h1>
+            <p className="max-w-sm text-body text-pretty text-muted lg:text-right">
+              Short lessons from real builds. Each note has its own comb, with one lit cell for every section inside.
+            </p>
+          </header>
+
+          <NoteFilter notes={sortedPosts.map(toNote)} categories={postCategories} />
+        </div>
+      </div>
     </>
   );
 }

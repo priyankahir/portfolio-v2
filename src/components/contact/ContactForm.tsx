@@ -2,6 +2,7 @@
 
 import { Loader2, Send } from "lucide-react";
 import { useState } from "react";
+import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
 type Status = "idle" | "sending" | "sent";
@@ -34,11 +35,7 @@ export function ContactForm() {
     if (errors[key]) setErrors((current) => ({ ...current, [key]: undefined }));
   };
 
-  /** The toast library loads on first use, keeping it out of the initial bundle. */
-  const notify = async (kind: "success" | "error", message: string) => {
-    const { toast } = await import("sonner");
-    toast[kind](message);
-  };
+  const notify = (kind: "success" | "error", message: string) => toast(message, kind);
 
   const onSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -76,12 +73,18 @@ export function ContactForm() {
   const disabled = status !== "idle";
 
   return (
-    <form onSubmit={onSubmit} noValidate className="panel border-beam p-6 md:p-8">
-      <p className="mb-6 font-mono text-xs text-faint">
+    <form
+      onSubmit={onSubmit}
+      noValidate
+      data-inspect="ContactForm"
+      aria-label="Contact form"
+      className="panel relative p-6 md:p-8"
+    >
+      <p className="mb-7 font-mono text-xs text-faint">
         <span aria-hidden="true" className="text-primary">
-          ${" "}
+          POST{" "}
         </span>
-        ./send-message --to=priyank
+        /api/contact
       </p>
 
       <div className="grid gap-5 sm:grid-cols-2">
@@ -150,7 +153,8 @@ export function ContactForm() {
       <button
         type="submit"
         disabled={disabled}
-        className="mt-7 inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-primary px-6 text-sm font-medium text-on-primary transition-all duration-300 hover:brightness-110 active:scale-[0.99] disabled:opacity-60 sm:w-auto"
+       
+        className="mt-8 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-primary-fill bg-primary-fill px-6 text-small font-medium text-on-primary transition-[filter] duration-200 hover:brightness-[1.06] disabled:opacity-60 sm:w-auto light:border-fg/20"
       >
         {status === "sending" && (
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -205,8 +209,8 @@ function Field({
     "aria-invalid": Boolean(error),
     "aria-describedby": describedBy,
     className: cn(
-      "w-full rounded-lg border bg-bg px-3.5 py-2.5 text-sm text-fg transition-colors placeholder:text-faint focus:outline-none focus:ring-2 focus:ring-primary/40 disabled:opacity-60",
-      error ? "border-danger" : "border-line focus:border-line-strong"
+      "w-full rounded-lg border bg-bg px-3.5 py-3 text-small text-fg transition-colors placeholder:text-faint focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-primary disabled:opacity-60",
+      error ? "border-danger" : "border-line-strong hover:border-fg/30"
     ),
   };
 
@@ -214,10 +218,10 @@ function Field({
     <div>
       <label
         htmlFor={id}
-        className="mb-2 flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-faint"
+        className="label mb-2 flex items-center gap-2"
       >
         {label}
-        {optional && <span className="normal-case text-faint/70">(optional)</span>}
+        {optional && <span className="normal-case tracking-normal">(optional)</span>}
       </label>
 
       {multiline ? (
