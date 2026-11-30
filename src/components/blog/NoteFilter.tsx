@@ -17,7 +17,9 @@ export function NoteFilter({ notes, categories }: { notes: NoteSummary[]; catego
       <div
         role="group"
         aria-label="Filter articles by topic"
-        className="hide-scrollbar -mx-2 mb-6 flex gap-x-1 overflow-x-auto md:mb-8 md:flex-wrap"
+        // The fade hints that there's more. The space after the last topic lets
+        // it scroll clear of the fade.
+        className="hide-scrollbar -mx-2 mb-6 flex gap-x-1 overflow-x-auto mask-r-from-[calc(100%-3rem)] pr-12 md:mb-8 md:flex-wrap md:mask-none md:pr-0"
       >
         {[ALL, ...categories].map((topic) => {
           const selected = topic === active;
@@ -35,7 +37,7 @@ export function NoteFilter({ notes, categories }: { notes: NoteSummary[]; catego
             >
               <span aria-hidden="true" className={cn("topic-dot", selected && "topic-dot-on")} />
               {topic}
-              <span className="font-mono text-[10px] text-faint">{count}</span>
+              <span className="font-mono text-[11px] text-faint">{count}</span>
             </button>
           );
         })}

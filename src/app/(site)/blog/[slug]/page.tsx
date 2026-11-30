@@ -69,7 +69,7 @@ export default async function BlogPostPage({ params }: Params) {
           blogPostingSchema(post),
           breadcrumbSchema([
             { name: "Home", path: "/" },
-            { name: "Blog", path: "/blog" },
+            { name: "Writing", path: "/blog" },
             { name: post.title, path: `/blog/${post.slug}` },
           ])
         )}

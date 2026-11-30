@@ -198,7 +198,7 @@ export function FluidFrame() {
           className="h-full w-full opacity-0 transition-opacity duration-700"
         />
       </div>
-      <figcaption className="flex items-center justify-between gap-4 px-2 pt-3 pb-1 font-mono text-[10px] tracking-wider text-muted uppercase">
+      <figcaption className="flex items-center justify-between gap-4 px-2 pt-3 pb-1 font-mono text-[11px] tracking-wider text-muted uppercase">
         <span>Living model</span>
         <span className="flex items-center gap-2 text-ai motion-reduce:hidden">
           <span aria-hidden="true" className="pulse-dot h-1.5 w-1.5 rounded-full bg-ai" />

@@ -19,7 +19,7 @@ export function ProjectCards({ projects, titleAs: Title = "h3" }: { projects: Pr
         >
           <div className="mb-5 flex items-center justify-between gap-4 border-b border-white/[0.08] pb-4">
             <span className="font-mono text-2xl font-bold text-coral">0{index + 1}</span>
-            <span className="text-right font-mono text-[10px] tracking-wider text-faint uppercase">{project.domain}</span>
+            <span className="text-right font-mono text-[11px] tracking-wider text-faint uppercase">{project.domain}</span>
           </div>
 
           <Title className="text-xl leading-snug font-semibold tracking-tight text-fg transition-colors group-hover:text-coral">
@@ -30,12 +30,12 @@ export function ProjectCards({ projects, titleAs: Title = "h3" }: { projects: Pr
             </Link>
           </Title>
           <p className="mt-1 font-mono text-[11px] leading-relaxed text-faint">{project.subtitle}</p>
-          <p className="mt-4 line-clamp-3 text-small text-muted">{project.summary}</p>
+          <p className="mt-4 text-small text-muted">{project.summary}</p>
 
           <div className="mt-auto flex items-end justify-between gap-4 pt-6">
             <ul className="flex flex-wrap gap-1.5" aria-label="Built with">
               {project.stack.slice(0, 3).map((tech) => (
-                <li key={tech} className="rounded bg-white/[0.05] px-2 py-0.5 font-mono text-[10px] text-muted">
+                <li key={tech} className="rounded bg-white/[0.05] px-2 py-0.5 font-mono text-[11px] text-muted">
                   {tech}
                 </li>
               ))}

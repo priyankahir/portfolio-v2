@@ -34,13 +34,12 @@ export default function ProjectsPage() {
       />
 
       <PageHeader
-        eyebrow="Case studies"
         title={
           <>
             {projects.length} products, <em className="text-muted">in production.</em>
           </>
         }
-        description={`Across ${domainCount} industries. Each case study covers the problem, my role, the constraints, the architecture, the decisions that mattered and what shipped.`}
+        description={`Across ${domainCount} industries. Each case study covers the problem, my role, the constraints, the decisions that mattered and what shipped.`}
         crumbs={[
           { name: "Home", path: "/" },
           { name: "Case studies", path: "/projects" },

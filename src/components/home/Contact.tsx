@@ -1,31 +1,16 @@
 import { ContactForm } from "@/components/contact/ContactForm";
 import { CopyButton } from "@/components/ui/CopyButton";
-import { Section, SectionHeading } from "@/components/ui/Section";
+import { Section } from "@/components/ui/Section";
 import { SocialIcon } from "@/components/ui/SocialIcon";
 import { currentPosition } from "@/data/experience";
 import { profile } from "@/data/profile";
 
-/**
- * `standalone` is used on /contact, where this section is the page body
- * under the PageHeader, so it renders without the numbered home heading.
- */
-export function Contact({ standalone = false }: { standalone?: boolean }) {
+/** The contact page's details and form. */
+export function Contact() {
   const channels = profile.socials.filter((social) => social.handle);
 
   return (
-    <Section id={standalone ? undefined : "contact"} inspect="Contact" tinted={!standalone} defer={!standalone}>
-      {!standalone && (
-        <SectionHeading
-          section="contact"
-          title={
-            <>
-              Hiring for a MERN role? <em className="text-muted">Let&apos;s talk.</em>
-            </>
-          }
-          description="Open to MERN stack and full stack roles: on-site in Ahmedabad, hybrid or remote. I read every message and usually reply within a day."
-        />
-      )}
-
+    <Section className="py-16 md:py-20">
       <div className="grid-12 gap-y-10">
         <div className="col-span-12 min-w-0 lg:col-span-5">
           <ul className="divide-y divide-line border-y border-line">
@@ -42,7 +27,7 @@ export function Contact({ standalone = false }: { standalone?: boolean }) {
                     href={social.url}
                     target={external ? "_blank" : undefined}
                     rel={external ? "me noopener noreferrer" : undefined}
-                    className="group min-w-0 flex-1"
+                    className="group flex min-h-11 min-w-0 flex-1 flex-col justify-center"
                   >
                     <span className="label block">{social.label}</span>
                     <span className="block truncate text-small text-fg transition-colors group-hover:text-primary">

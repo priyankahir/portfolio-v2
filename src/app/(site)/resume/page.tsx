@@ -50,7 +50,6 @@ export default function ResumePage() {
       />
 
       <PageHeader
-        eyebrow="Résumé"
         title="Résumé"
         description={`${profile.role} with ${experience.label} of professional experience across MongoDB, Express, React, Node.js and Next.js — experience, projects, skills and education on one page.`}
         crumbs={[
@@ -65,7 +64,7 @@ export default function ResumePage() {
           </LinkButton>
           <LinkButton href="/contact" variant="secondary">
             <Mail className="h-4 w-4" aria-hidden="true" />
-            Get in touch
+            Let&apos;s talk
           </LinkButton>
         </div>
       </PageHeader>
@@ -90,12 +89,12 @@ export default function ResumePage() {
 
                 <ul className="grid gap-x-6 gap-y-2 text-sm text-muted sm:grid-cols-2 lg:text-right lg:[&>li]:justify-end">
                   <ContactItem icon={<Mail className="h-3.5 w-3.5" aria-hidden="true" />}>
-                    <a href={`mailto:${profile.email}`} className="break-all hover:text-fg">
+                    <a href={`mailto:${profile.email}`} className="inline-flex items-center break-all hover:text-fg pointer-coarse:min-h-11">
                       {profile.email}
                     </a>
                   </ContactItem>
                   <ContactItem icon={<Phone className="h-3.5 w-3.5" aria-hidden="true" />}>
-                    <a href={`tel:+${profile.phoneRaw}`} className="hover:text-fg">
+                    <a href={`tel:+${profile.phoneRaw}`} className="inline-flex items-center hover:text-fg pointer-coarse:min-h-11">
                       {profile.phone}
                     </a>
                   </ContactItem>
@@ -111,7 +110,7 @@ export default function ResumePage() {
                         href={social.url}
                         target="_blank"
                         rel="me noopener noreferrer"
-                        className="hover:text-fg"
+                        className="inline-flex items-center hover:text-fg pointer-coarse:min-h-11"
                       >
                         {social.handle ?? social.label}
                       </a>
@@ -279,7 +278,7 @@ export default function ResumePage() {
               PDF
             </LinkButton>
             <LinkButton href="/contact" variant="secondary" size="sm">
-              Contact me
+              Let&apos;s talk
             </LinkButton>
           </div>
         </div>

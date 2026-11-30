@@ -20,6 +20,7 @@ import { homeSections } from "@/data/navigation";
 import { profile } from "@/data/profile";
 import { downloadResume } from "@/lib/events";
 import type { SearchEntry } from "@/lib/search-index";
+import { matchScore } from "@/lib/search-match";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
@@ -31,23 +32,6 @@ interface Command {
   icon: LucideIcon;
   keywords?: string;
   run: () => void;
-}
-
-/** Substring first, then subsequence — "cwv" finds "Core Web Vitals". */
-function score(haystack: string, needle: string): number {
-  const target = haystack.toLowerCase();
-  const query = needle.toLowerCase();
-  if (!query) return 1;
-  const index = target.indexOf(query);
-  if (index === 0) return 3;
-  if (index > 0) return 2;
-  let cursor = 0;
-  for (const char of query) {
-    cursor = target.indexOf(char, cursor);
-    if (cursor === -1) return 0;
-    cursor += 1;
-  }
-  return 1;
 }
 
 /**
@@ -126,7 +110,7 @@ export default function CommandPalette({ entries, onClose }: { entries: SearchEn
     return commands
       .map((command) => ({
         command,
-        rank: score(`${command.label} ${command.hint} ${command.keywords ?? ""}`, trimmed),
+        rank: matchScore(trimmed, command.label, `${command.hint} ${command.keywords ?? ""}`),
       }))
       .filter((entry) => entry.rank > 0)
       .sort((a, b) => b.rank - a.rank)
@@ -216,7 +200,7 @@ export default function CommandPalette({ entries, onClose }: { entries: SearchEn
             aria-activedescendant={results.length ? optionId(active) : undefined}
             className="h-14 min-w-0 flex-1 bg-transparent text-body text-fg outline-none placeholder:text-faint"
           />
-          <kbd className="hidden rounded border border-line px-1.5 py-0.5 font-mono text-[10px] text-faint sm:block">
+          <kbd className="hidden rounded border border-line px-1.5 py-0.5 font-mono text-[11px] text-faint sm:block">
             ESC
           </kbd>
         </div>
@@ -252,7 +236,7 @@ export default function CommandPalette({ entries, onClose }: { entries: SearchEn
                       onMouseMove={() => setActive(index)}
                       onClick={command.run}
                       className={cn(
-                        "flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5",
+                        "flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5",
                         selected ? "bg-primary-soft" : "hover:bg-surface-hover"
                       )}
                     >
@@ -272,7 +256,7 @@ export default function CommandPalette({ entries, onClose }: { entries: SearchEn
           ))}
         </ul>
 
-        <div className="flex items-center justify-between border-t border-line px-4 py-2.5 font-mono text-[10px] text-faint">
+        <div className="flex items-center justify-between border-t border-line px-4 py-2.5 font-mono text-[11px] text-faint">
           <span className="flex items-center gap-3">
             <span>↑↓ navigate</span>
             <span className="flex items-center gap-1">

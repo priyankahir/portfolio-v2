@@ -9,7 +9,7 @@ export function Journey({ experience }: { experience: string }) {
   const degree = education[0];
 
   return (
-    <section id="journey" aria-labelledby="journey-title" className="defer-render border-t border-white/[0.06] py-20 md:py-32">
+    <section id="journey" aria-labelledby="journey-title" className="defer-render border-t border-white/[0.06] py-14 md:py-20">
       <div className="container-page">
         <div data-reveal className="mb-16 flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
@@ -17,7 +17,7 @@ export function Journey({ experience }: { experience: string }) {
               {/* Already round and grey. Doing either in CSS froze the first
                   scroll here for about 250ms. */}
               <Image src="/images/avatar.webp" alt="" width={20} height={20} unoptimized className="h-5 w-5" />
-              <span className="font-mono text-[10px] tracking-wider text-muted uppercase">
+              <span className="font-mono text-[11px] tracking-wider text-muted uppercase">
                 {currentPosition.company} · {currentPosition.title}
               </span>
             </p>
@@ -43,18 +43,18 @@ export function Journey({ experience }: { experience: string }) {
             >
               <div className="mb-5 flex items-center justify-between border-b border-white/[0.06] pb-4">
                 <span className="font-mono text-2xl font-bold text-coral">0{index + 1}</span>
-                <span className="font-mono text-[10px] tracking-wider text-faint uppercase">
+                <span className="font-mono text-[11px] tracking-wider text-faint uppercase">
                   {step.date ? formatMonth(step.date) : "Now"}
                 </span>
               </div>
               <h3 className="text-lg leading-snug font-semibold text-fg transition-colors group-hover:text-coral">
                 {step.title}
               </h3>
-              <p className="mt-1 font-mono text-[10px] tracking-wider text-faint uppercase">{step.kind}</p>
+              <p className="mt-1 font-mono text-[11px] tracking-wider text-faint uppercase">{step.kind}</p>
               <p className="mt-4 flex-1 text-small text-muted">{step.body}</p>
               <ul className="mt-6 flex flex-wrap gap-1.5">
                 {step.tags.map((tag) => (
-                  <li key={tag} className="rounded bg-white/[0.04] px-2 py-0.5 font-mono text-[10px] text-muted">
+                  <li key={tag} className="rounded bg-white/[0.04] px-2 py-0.5 font-mono text-[11px] text-muted">
                     {tag}
                   </li>
                 ))}

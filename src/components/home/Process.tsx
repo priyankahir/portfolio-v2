@@ -11,7 +11,7 @@ const PHASES = [
 /** [ 07 / 09 ] — four phases, each stamped with a honeycomb cell. */
 export function Process() {
   return (
-    <section id="process" aria-labelledby="process-title" className="relative overflow-hidden border-t border-white/[0.06] py-20 md:py-32">
+    <section id="process" aria-labelledby="process-title" className="relative overflow-hidden border-t border-white/[0.06] py-14 md:py-20">
       <div aria-hidden="true" className="bg-hex mask-fade-y pointer-events-none absolute inset-0" />
 
       <div className="container-page relative">

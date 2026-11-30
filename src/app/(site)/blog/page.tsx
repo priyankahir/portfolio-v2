@@ -1,4 +1,5 @@
 import { NoteFilter } from "@/components/blog/NoteFilter";
+import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { postCategories, sortedPosts } from "@/data/posts";
 import { breadcrumbSchema, collectionPageSchema, jsonLdGraph } from "@/lib/json-ld";
@@ -25,7 +26,7 @@ export default function BlogPage() {
         data={jsonLdGraph(
           breadcrumbSchema([
             { name: "Home", path: "/" },
-            { name: "Blog", path: "/blog" },
+            { name: "Writing", path: "/blog" },
           ]),
           collectionPageSchema({
             name: "Blog",
@@ -42,7 +43,14 @@ export default function BlogPage() {
       <div className="relative">
         <div aria-hidden="true" className="bg-hex mask-fade-y pointer-events-none absolute inset-x-0 top-0 h-136" />
 
-        <div className="container-page relative pt-32 pb-20 md:pt-40 md:pb-32">
+        <div className="container-page relative pt-28 pb-16 md:pt-36 md:pb-24">
+          <Breadcrumbs
+            crumbs={[
+              { name: "Home", path: "/" },
+              { name: "Writing", path: "/blog" },
+            ]}
+            className="mb-5 md:mb-7"
+          />
           {/* The heading is the page's largest text, so it never animates. */}
           <header className="mb-12 flex flex-col justify-between gap-6 md:mb-16 lg:flex-row lg:items-end">
             <h1 className="display text-d2 text-fg">

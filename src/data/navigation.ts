@@ -4,7 +4,7 @@ import type { NavItem } from "@/types";
 export const navItems: NavItem[] = [
   { label: "Skills", href: "/#skills", sectionId: "skills" },
   { label: "Journey", href: "/#journey", sectionId: "journey" },
-  { label: "Work", href: "/#work", sectionId: "work" },
+  { label: "Work", href: "/#work", sectionId: "work", page: "/projects" },
   { label: "AI", href: "/#ai", sectionId: "ai" },
   { label: "Writing", href: "/blog" },
   { label: "Résumé", href: "/resume" },
@@ -32,16 +32,3 @@ export function sectionMeta(id: HomeSectionId) {
   if (!section) throw new Error(`Unknown home section: ${id}`);
   return section;
 }
-
-export const footerLinks: { title: string; items: NavItem[] }[] = [
-  {
-    title: "Site",
-    items: [
-      { label: "Home", href: "/" },
-      { label: "Case studies", href: "/projects" },
-      { label: "Writing", href: "/blog" },
-      { label: "Résumé", href: "/resume" },
-      { label: "Contact", href: "/contact" },
-    ],
-  },
-];

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ViewTransition } from "react";
 import { CaseSection, MetricSlot, TodoText } from "@/components/projects/CaseStudy";
+import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { LinkButton } from "@/components/ui/Button";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { Tag, TagList } from "@/components/ui/Tag";
@@ -60,24 +61,7 @@ export default async function ProjectPage({ params }: Params) {
       <header data-inspect="CaseStudyHeader" className="relative border-b border-line pt-28 pb-14 md:pt-40 md:pb-20">
         <div aria-hidden="true" className="bg-grid mask-fade-y pointer-events-none absolute inset-0 -z-10 opacity-70" />
         <div className="container-page">
-          <nav aria-label="Breadcrumb" className="mb-10">
-            <ol className="label flex flex-wrap items-center gap-2">
-              {crumbs.map((crumb, position) => (
-                <li key={crumb.path} className="flex items-center gap-2">
-                  {position > 0 && <span aria-hidden="true">/</span>}
-                  {position === crumbs.length - 1 ? (
-                    <span aria-current="page" className="text-muted">
-                      {crumb.name}
-                    </span>
-                  ) : (
-                    <Link href={crumb.path} className="hover:text-primary">
-                      {crumb.name}
-                    </Link>
-                  )}
-                </li>
-              ))}
-            </ol>
-          </nav>
+          <Breadcrumbs crumbs={crumbs} className="mb-6 md:mb-8" />
 
           <div className="grid-12 gap-y-10">
             <div className="col-span-12 lg:col-span-9">
@@ -261,7 +245,7 @@ export default async function ProjectPage({ params }: Params) {
             </p>
           </div>
           <LinkButton href="/contact" size="lg">
-            Get in touch <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            Let&apos;s talk <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </LinkButton>
         </div>
       </section>

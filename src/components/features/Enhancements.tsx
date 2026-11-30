@@ -23,7 +23,8 @@ function setupReveals() {
         io.unobserve(entry.target);
       }
     },
-    { rootMargin: "0px 0px -8% 0px", threshold: 0.01 }
+    // Starts well before something scrolls into view, so it's already there.
+    { rootMargin: "0px 0px 35% 0px" }
   );
   const scan = (root: ParentNode) =>
     root.querySelectorAll("[data-reveal]:not([data-in])").forEach((node) => io.observe(node));

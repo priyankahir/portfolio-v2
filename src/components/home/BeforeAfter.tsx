@@ -22,7 +22,7 @@ export function BeforeAfter() {
     <section
       id="after-code"
       aria-labelledby="after-code-title"
-      className="relative overflow-hidden border-t border-white/[0.06] bg-black py-16 md:py-24"
+      className="relative overflow-hidden border-t border-white/[0.06] bg-black py-14 md:py-20"
     >
       <Starfield className="absolute inset-0 h-full w-full opacity-70" />
 

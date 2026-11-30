@@ -40,8 +40,8 @@ export function Hero({ experience }: { experience: string }) {
             </p>
           </div>
 
-          <p className="relative z-30 mx-auto mb-5 inline-flex max-w-full flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-2xl border border-white/10 bg-ink px-3.5 py-1.5 font-mono text-[10px] tracking-wider text-muted uppercase max-[359px]:text-[9px] max-[359px]:tracking-normal md:mb-7">
-            <span aria-hidden="true" className="pulse-dot h-1.5 w-1.5 rounded-full bg-coral" />
+          <p className="relative z-30 mx-auto mb-5 inline-flex max-w-full flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-2xl border border-white/10 bg-ink px-3.5 py-1.5 font-mono text-[11px] tracking-wider text-muted uppercase max-[430px]:tracking-normal max-[359px]:gap-x-1.5 max-[359px]:px-2.5 max-[359px]:tracking-tight md:mb-7">
+            <span aria-hidden="true" className="pulse-dot h-1.5 w-1.5 rounded-full bg-coral max-[359px]:hidden" />
             <span>{profile.role}</span>
             <span aria-hidden="true">·</span>
             <span>{experience}</span>
@@ -91,13 +91,13 @@ export function Hero({ experience }: { experience: string }) {
                 size="lg"
                 className="bg-ink px-4 sm:px-6"
               >
-                <Download className="h-3.5 w-3.5" aria-hidden="true" /> CV
+                <Download className="h-3.5 w-3.5" aria-hidden="true" /> Résumé
               </LinkButton>
             </div>
           </div>
 
           <div className="mt-8 flex items-center gap-6 overflow-hidden border-t border-white/[0.08] pt-5">
-            <span className="hidden shrink-0 font-mono text-[10px] tracking-widest text-faint uppercase sm:inline">Stack:</span>
+            <span className="hidden shrink-0 font-mono text-[11px] tracking-widest text-faint uppercase sm:inline">Stack:</span>
             <div className="relative min-w-0 flex-1 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
               {/* Each item carries its own trailing space, so -50% lands exactly on the copy. */}
               <ul className="marquee flex w-max" aria-label="Core stack">

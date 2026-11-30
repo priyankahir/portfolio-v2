@@ -30,10 +30,9 @@ export default function ContactPage() {
       />
 
       <PageHeader
-        eyebrow="Contact"
         title={
           <>
-            Hiring for a MERN role? <em className="text-muted">Let&apos;s talk.</em>
+            Hiring, or building something? <em className="text-muted">Let&apos;s talk.</em>
           </>
         }
         description="Open to MERN stack and full stack roles: on-site in Ahmedabad, hybrid or remote. I read every message and usually reply within a day."
@@ -43,7 +42,7 @@ export default function ContactPage() {
         ]}
       />
 
-      <Contact standalone />
+      <Contact />
 
       <Section inspect="Faq" tinted labelledBy="faq-title">
         <SectionHeading eyebrow="FAQ" id="faq-title" title="Before you write." />

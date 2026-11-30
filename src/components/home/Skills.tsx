@@ -22,7 +22,7 @@ const github = profile.socials.find((social) => social.icon === "github");
 export function Skills() {
   return (
     // overflow-clip, not hidden: `hidden` would stop the left column sticking.
-    <section id="skills" aria-labelledby="skills-title" className="relative overflow-clip border-t border-white/[0.06] py-20 md:py-32">
+    <section id="skills" aria-labelledby="skills-title" className="relative overflow-clip border-t border-white/[0.06] py-14 md:py-20">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         <div className="glow-coral absolute top-1/3 right-0 h-[600px] w-[600px] opacity-50" />
         <WebMesh className="absolute top-1/2 -right-[45%] h-[620px] w-[620px] -translate-y-1/2 opacity-50 md:-right-[12%] md:h-[900px] md:w-[900px] md:opacity-70" />
@@ -46,7 +46,7 @@ export function Skills() {
               href={github.url}
               target="_blank"
               rel="me noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2 font-mono text-[11px] tracking-wider text-white/80 uppercase transition-colors hover:border-coral hover:text-coral"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/20 px-4 font-mono text-[11px] tracking-wider text-white/80 uppercase transition-colors hover:border-coral hover:text-coral"
             >
               View GitHub <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
             </a>

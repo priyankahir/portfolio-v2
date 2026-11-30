@@ -1,11 +1,10 @@
 import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 import { profile } from "@/data/profile";
+import { CONTACT_LIMITS as LIMITS, EMAIL_PATTERN } from "@/lib/contact-limits";
 
 export const runtime = "nodejs";
 
-const MAX = { name: 100, email: 160, subject: 160, message: 5000 };
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 /**
  * Fixed-window rate limit, per instance. Enough to blunt casual abuse of a
@@ -49,7 +48,7 @@ export async function POST(request: Request) {
   try {
     payload = await request.json();
   } catch {
-    return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
+    return NextResponse.json({ error: `Couldn't read that message. Please email me instead: ${profile.email}` }, { status: 400 });
   }
 
   const name = String(payload.name ?? "").trim();
@@ -63,22 +62,22 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true }, { status: 200 });
   }
 
-  if (name.length < 2 || name.length > MAX.name) {
+  if (name.length < LIMITS.name.min || name.length > LIMITS.name.max) {
     return NextResponse.json({ error: "Please enter a valid name." }, { status: 400 });
   }
-  if (!EMAIL_PATTERN.test(email) || email.length > MAX.email) {
+  if (!EMAIL_PATTERN.test(email) || email.length > LIMITS.email.max) {
     return NextResponse.json(
       { error: "Please enter a valid email address." },
       { status: 400 }
     );
   }
-  if (message.length < 20 || message.length > MAX.message) {
+  if (message.length < LIMITS.message.min || message.length > LIMITS.message.max) {
     return NextResponse.json(
-      { error: "Message must be between 20 and 5000 characters." },
+      { error: `Message must be between ${LIMITS.message.min} and ${LIMITS.message.max} characters.` },
       { status: 400 }
     );
   }
-  if (subject.length > MAX.subject) {
+  if (subject.length > LIMITS.subject.max) {
     return NextResponse.json({ error: "Subject is too long." }, { status: 400 });
   }
 

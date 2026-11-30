@@ -22,7 +22,7 @@ export function CopyButton({
       onClick={() => copy(value)}
       aria-label={isCopied ? `${label} copied` : `Copy ${label}`}
       className={cn(
-        "grid h-8 w-8 shrink-0 place-items-center rounded-md border border-line text-faint transition-colors hover:border-line-strong hover:text-primary",
+        "grid h-11 w-11 shrink-0 place-items-center rounded-md border border-line text-faint transition-colors hover:border-line-strong hover:text-primary",
         className
       )}
     >

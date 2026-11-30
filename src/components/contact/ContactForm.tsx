@@ -1,7 +1,10 @@
 "use client";
 
 import { Loader2, Send } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { profile } from "@/data/profile";
+import { useMounted } from "@/hooks/useMounted";
+import { CONTACT_LIMITS, EMAIL_PATTERN } from "@/lib/contact-limits";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
@@ -13,15 +16,22 @@ const EMPTY: Fields = { name: "", email: "", subject: "", message: "" };
 
 function validate(values: Fields): Errors {
   const errors: Errors = {};
-  if (values.name.trim().length < 2) errors.name = "Please enter your name.";
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(values.email.trim()))
+  if (values.name.trim().length < CONTACT_LIMITS.name.min) errors.name = "Please enter your name.";
+  if (!EMAIL_PATTERN.test(values.email.trim()))
     errors.email = "Please enter a valid email address.";
-  if (values.message.trim().length < 20)
-    errors.message = "A little more detail helps — 20 characters minimum.";
+  if (values.message.trim().length < CONTACT_LIMITS.message.min)
+    errors.message = `A little more detail helps: at least ${CONTACT_LIMITS.message.min} characters.`;
   return errors;
 }
 
+/**
+ * Checks the fields itself, with friendlier messages than the browser's. The
+ * browser's own checks stay on as a backup until this code is running. And
+ * because the form uses POST, a message can never end up in the address bar.
+ */
 export function ContactForm() {
+  const form = useRef<HTMLFormElement>(null);
+  const enhanced = useMounted();
   const [values, setValues] = useState<Fields>(EMPTY);
   const [errors, setErrors] = useState<Errors>({});
   const [status, setStatus] = useState<Status>("idle");
@@ -42,7 +52,12 @@ export function ContactForm() {
 
     const nextErrors = validate(values);
     setErrors(nextErrors);
-    if (Object.keys(nextErrors).length > 0) return;
+    const firstProblem = (Object.keys(EMPTY) as (keyof Fields)[]).find((key) => nextErrors[key]);
+    if (firstProblem) {
+      // Takes you to the first problem, and screen readers read its message.
+      requestAnimationFrame(() => form.current?.querySelector<HTMLElement>(`#${firstProblem}`)?.focus());
+      return;
+    }
 
     setStatus("sending");
     try {
@@ -74,8 +89,11 @@ export function ContactForm() {
 
   return (
     <form
+      ref={form}
+      method="post"
+      action="/api/contact"
       onSubmit={onSubmit}
-      noValidate
+      noValidate={enhanced}
       data-inspect="ContactForm"
       aria-label="Contact form"
       className="panel relative p-6 md:p-8"
@@ -86,6 +104,12 @@ export function ContactForm() {
         </span>
         /api/contact
       </p>
+
+      <noscript>
+        <p className="mb-6 text-small text-fg">
+          This form needs JavaScript. You can email me instead: {profile.email}
+        </p>
+      </noscript>
 
       <div className="grid gap-5 sm:grid-cols-2">
         <Field
@@ -206,6 +230,9 @@ function Field({
     disabled,
     placeholder,
     autoComplete,
+    required: !optional,
+    minLength: CONTACT_LIMITS[id].min || undefined,
+    maxLength: CONTACT_LIMITS[id].max,
     "aria-invalid": Boolean(error),
     "aria-describedby": describedBy,
     className: cn(

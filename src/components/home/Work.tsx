@@ -7,7 +7,7 @@ import { featuredProjects } from "@/data/projects";
 /** [ 04 / 09 ] — six production products; each card opens its case-study page. */
 export function Work() {
   return (
-    <section id="work" aria-labelledby="work-title" className="relative border-t border-white/[0.06] py-20 md:py-32">
+    <section id="work" aria-labelledby="work-title" className="relative border-t border-white/[0.06] py-14 md:py-20">
       <div className="container-page">
         <div data-reveal className="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
@@ -18,14 +18,14 @@ export function Work() {
               <em>Things I&apos;ve shipped.</em>
             </h2>
           </div>
-          <div className="max-w-xs space-y-4 md:text-right">
+          <div className="max-w-xs space-y-1 md:text-right">
             <p className="font-mono text-xs leading-relaxed text-muted">
               {featuredProjects.length} production SaaS products, from EHS compliance and an AI assistant to
               franchise payments and stock trading.
             </p>
             <Link
               href="/projects"
-              className="inline-flex items-center gap-1.5 font-mono text-[11px] tracking-wider text-coral uppercase hover:underline"
+              className="inline-flex min-h-11 items-center gap-1.5 font-mono text-[11px] tracking-wider text-coral uppercase hover:underline"
             >
               All case studies <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
             </Link>

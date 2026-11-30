@@ -19,7 +19,7 @@ export function TableOfContents({ headings }: { headings: NoteHeading[] }) {
   return (
     <nav aria-label="On this page" className="hidden lg:block">
       <div className="sticky top-28">
-        <p className="mb-5 font-mono text-[10px] tracking-widest text-faint uppercase">In this note</p>
+        <p className="mb-5 font-mono text-[11px] tracking-widest text-faint uppercase">In this note</p>
         <ol className="space-y-4">
           {headings.map((heading, index) => (
             <li key={heading.id}>

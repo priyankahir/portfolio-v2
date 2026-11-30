@@ -32,7 +32,7 @@ export function AiNative() {
   const posts = POSTS.map(getPostBySlug).filter((post): post is Post => Boolean(post));
 
   return (
-    <section id="ai" aria-labelledby="ai-title" className="relative overflow-hidden border-t border-white/[0.06] py-20 md:py-32">
+    <section id="ai" aria-labelledby="ai-title" className="relative overflow-hidden border-t border-white/[0.06] py-14 md:py-20">
       <div aria-hidden="true" className="bg-hex mask-fade-y pointer-events-none absolute inset-0" />
 
       <div className="container-page relative">
@@ -76,7 +76,7 @@ export function AiNative() {
             </ul>
             <Link
               href="/projects/ai-safety-assistant-rag"
-              className="mt-6 inline-flex items-center gap-1.5 font-mono text-[11px] tracking-wider text-ai uppercase hover:underline"
+              className="mt-3 inline-flex min-h-11 items-center gap-1.5 font-mono text-[11px] tracking-wider text-ai uppercase hover:underline"
             >
               Read the SafeOps AI case study <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
             </Link>
@@ -109,7 +109,7 @@ export function AiNative() {
             </p>
             <ul data-reveal className="flex flex-wrap gap-2">
               {["Claude Code", "Cursor", "Claude API", "RAG", "Prompt design"].map((tool) => (
-                <li key={tool} className="rounded-full border border-ai/30 bg-ai-soft px-3 py-1 font-mono text-[10px] text-ai">
+                <li key={tool} className="rounded-full border border-ai/30 bg-ai-soft px-3 py-1 font-mono text-[11px] text-ai">
                   {tool}
                 </li>
               ))}

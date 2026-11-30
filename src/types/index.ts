@@ -239,4 +239,6 @@ export interface NavItem {
   href: string;
   /** Section id used by the scroll-spy on the home page */
   sectionId?: string;
+  /** The page this link also covers, such as /projects for "Work". */
+  page?: string;
 }
