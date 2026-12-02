@@ -1,4 +1,4 @@
-import { CAMERA_Z } from "@/components/home/comb-layout";
+import { CAMERA_FOV, CAMERA_Z } from "@/components/home/comb-layout";
 import {
   type Gl,
   type Mat4,
@@ -42,7 +42,7 @@ interface FlySpec {
 const FLIES: FlySpec[] = [
   { name: "React", abdomen: "atom", shell: "#10252c", accent: "#61dafb" },
   { name: "Next.js", abdomen: "sphere", shell: "#1b1b20", accent: "#f2f2f2", logo: { path: TECH_LOGOS.nextjs, color: "#ffffff", scale: 0.94 } },
-  { name: "AWS", abdomen: "capsule", shell: "#232f3e", accent: "#ff9900", logo: { path: TECH_LOGOS.aws, color: "#ffb340", scale: 0.86 } },
+  { name: "Claude", abdomen: "capsule", shell: "#2b1610", accent: "#d97757", logo: { path: TECH_LOGOS.claude, color: "#e98a68", scale: 0.84 } },
   { name: "Node.js", abdomen: "hexagon", shell: "#1d3a18", accent: "#7bd65f", logo: { path: TECH_LOGOS.node, color: "#8fe873", scale: 0.8 } },
   { name: "MongoDB", abdomen: "leaf", shell: "#0d3b26", accent: "#13d66b", logo: { path: TECH_LOGOS.mongodb, color: "#2bee80", scale: 0.84 } },
 ];
@@ -312,7 +312,17 @@ function chooseSpot(flight: Flight, others: Flight[], bounds: Bounds) {
   flight.hover = random(0.3, 1.6);
 }
 
-function step(flight: Flight, others: Flight[], bounds: Bounds, delta: number) {
+/** The cursor in a fly's own plane, and how strongly to avoid it (0 to 1). */
+interface Threat {
+  x: number;
+  y: number;
+  strength: number;
+}
+
+/** Flies keep this far from the cursor, in scene units. */
+const SHY = 2.3;
+
+function step(flight: Flight, others: Flight[], bounds: Bounds, delta: number, threat: Threat) {
   const dx = flight.toX - flight.x;
   const dy = flight.toY - flight.y;
   const distance = Math.hypot(dx, dy);
@@ -333,6 +343,20 @@ function step(flight: Flight, others: Flight[], bounds: Bounds, delta: number) {
     const push = ((1.4 - gap) * 2.6) / gap;
     wantX += awayX * push;
     wantY += awayY * push;
+  }
+
+  // Veer away from the cursor; if it gets close, pick a new spot.
+  if (threat.strength > 0.01) {
+    const awayX = flight.x - threat.x;
+    const awayY = flight.y - threat.y;
+    const gap = Math.hypot(awayX, awayY);
+    if (gap < SHY && gap > 0.001) {
+      const push = ((SHY - gap) * 4.2 * threat.strength) / gap;
+      wantX += awayX * push;
+      wantY += awayY * push;
+      const target = Math.hypot(flight.toX - threat.x, flight.toY - threat.y);
+      if (target < SHY) chooseSpot(flight, others, bounds);
+    }
   }
 
   const ease = 1 - Math.exp(-delta * 2.4);
@@ -372,6 +396,11 @@ export function createFlies(gl: Gl, body: Program, image: Program, projection: (
   let flights: Flight[] = [];
   let poses: Pose[] = [];
   let area: FlyArea = { width: 17, height: 11, floor: -3 };
+  /** The cursor in screen units (-1 to 1), and how strongly it shows. */
+  const cursor = { x: 0, y: 0, strength: 0 };
+  /** 0 with the hero in view, rising to 1 as it scrolls away: the flies drift off. */
+  let scatter = 0;
+  const tanHalf = Math.tan((CAMERA_FOV * Math.PI) / 360);
   const edge = linear("#dfe6f2").map((value) => value * 0.2) as Vec3;
 
   /** Builds one more fly if this screen needs it. Returns whether any are left. */
@@ -417,6 +446,16 @@ export function createFlies(gl: Gl, body: Program, image: Program, projection: (
   return {
     buildNext,
 
+    setCursor(x: number, y: number, strength: number) {
+      cursor.x = x;
+      cursor.y = y;
+      cursor.strength = strength;
+    },
+
+    setScatter(amount: number) {
+      scatter = amount;
+    },
+
     setArea(next: FlyArea, still: boolean) {
       area = next;
       if (still || flights.length === 0) spreadOut();
@@ -428,15 +467,24 @@ export function createFlies(gl: Gl, body: Program, image: Program, projection: (
       poses = flying.map((flight, i) => {
         if (time === null) return pose(i, flight.x, flight.y, 0, (w) => (w > 1 ? 0.9 : 0.6));
 
-        step(flight, flying, boundsAt(STARTS[i].z, area.width, area.height, area.floor), delta);
+        // The cursor, carried out to this fly's depth.
+        const reach = (CAMERA_Z - STARTS[i].z) * tanHalf;
+        const threat = {
+          x: cursor.x * reach * (area.width / area.height),
+          y: cursor.y * reach,
+          strength: cursor.strength,
+        };
+        step(flight, flying, boundsAt(STARTS[i].z, area.width, area.height, area.floor), delta, threat);
         // Face the direction of travel, and tip up or down with it.
         const heading = flight.facing > 0 ? -0.22 : Math.PI + 0.22;
         turns[i] += turnTo(turns[i], heading) * (1 - Math.exp(-delta * 5));
+        // Scrolling away, they spread out and rise.
+        const drift = scatter * scatter;
         return pose(
           i,
           // A small bob, so they're never perfectly still.
-          flight.x + Math.sin(time * 1.7 + i * 2.1) * 0.05,
-          flight.y + Math.sin(time * 2.6 + i * 1.7) * 0.08,
+          flight.x * (1 + drift * 0.9) + Math.sin(time * 1.7 + i * 2.1) * 0.05,
+          flight.y + drift * 2.2 + Math.sin(time * 2.6 + i * 1.7) * 0.08,
           clamp(flight.vy * 0.28, -0.4, 0.4) + Math.sin(time * 3 + i) * 0.04,
           (w) => (w > 1 ? 0.92 : 0.66) + Math.sin(time * 58 + i - (w > 1 ? 0.9 : 0)) * 0.46
         );

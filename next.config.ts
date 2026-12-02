@@ -47,6 +47,17 @@ const nextConfig: NextConfig = {
       { source: "/blogs/:slug", destination: "/blog/:slug", permanent: true },
       // About content now lives on the home page (timeline + skills).
       { source: "/about", destination: "/#journey", permanent: true },
+      // Case studies renamed to the products' real names (December 2026).
+      ...[
+        ["ai-safety-assistant-rag", "capability-work-ehs-platform"],
+        ["safeops-ehs-platform", "capability-work-ehs-platform"],
+        ["franchiseflow-saas-platform", "chrgd-franchise-platform"],
+        ["stockpilot-trading-platform", "kubergrow-order-pricing-platform"],
+        ["mindmetric-assessment-platform", "rembrandt-assessment-platform"],
+      ].map(([from, to]) => ({ source: `/projects/${from}`, destination: `/projects/${to}`, permanent: true })),
+      { source: "/projects/skyline-real-estate-platform", destination: "/projects", permanent: true },
+      // The old résumé address, for links already shared.
+      { source: "/images/Priyank_Baldaniya_FullStack.pdf", destination: "/Priyank_Baldaniya_Resume.pdf", permanent: false },
     ];
   },
 

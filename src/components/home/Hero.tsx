@@ -1,21 +1,19 @@
 import { ArrowRight, ArrowUpRight, Download } from "lucide-react";
 import { HeroVisual } from "@/components/home/HeroVisual";
 import { RotatingWord } from "@/components/home/RotatingWord";
-import { LocalTime } from "@/components/layout/LocalTime";
 import { LinkButton } from "@/components/ui/Button";
 import { TOTAL_SECTIONS } from "@/data/navigation";
 import { profile } from "@/data/profile";
-import { projects } from "@/data/projects";
 
-const STACK = ["MongoDB", "Express.js", "React", "Node.js", "Next.js", "TypeScript", "Socket.IO", "Stripe", "Claude API", "AWS EC2"];
+const STACK = ["React.js", "Next.js", "TypeScript", "Node.js", "Express.js", "REST APIs", "MongoDB", "Socket.IO", "TanStack Query", "GitHub Actions", "Claude API"];
 
-/** Things already built for the projects on this page. The longest has 14 characters. */
-const REFINED_INTO = ["products.", "platforms.", "dashboards.", "payment flows.", "AI assistants."];
+/** The first line is the main title. The longest has 32 characters. */
+const ROLE_LINES = ["Full Stack Developer", "Application & Production Support", "React.js | Node.js | REST APIs"];
 
 /**
- * "Raw ideas, refined into…" sits behind the live 3D scene, so the honey
- * pours in front of the words. The headline is server-rendered, and only
- * its last word changes. The pill and the buttons sit above the scene.
+ * The name and a rotating role line sit behind the live 3D scene, so the
+ * honey pours in front of the words. The headline is server-rendered, and
+ * only the role line changes. The pill and the buttons sit above the scene.
  */
 export function Hero({ experience }: { experience: string }) {
   return (
@@ -28,40 +26,28 @@ export function Hero({ experience }: { experience: string }) {
 
       <div className="container-page relative flex min-h-[max(100svh,40rem)] flex-col pt-24 pb-8 md:pt-28">
         <div className="relative text-center select-none">
-          {/* Small facts on either side of the headline, where there's room. */}
-          <div className="absolute inset-x-0 bottom-3 hidden justify-between font-mono text-[11px] leading-relaxed text-faint xl:flex">
-            <p className="max-w-40 text-left">
-              <span className="block text-coral">Now</span>
-              {profile.availability.label}
-            </p>
-            <p className="max-w-40 text-right">
-              <span className="block text-coral">Based in</span>
-              {profile.location.split(",")[0]}, <LocalTime />
-            </p>
-          </div>
-
           <p className="relative z-30 mx-auto mb-5 inline-flex max-w-full flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-2xl border border-white/10 bg-ink px-3.5 py-1.5 font-mono text-[11px] tracking-wider text-muted uppercase max-[430px]:tracking-normal max-[359px]:gap-x-1.5 max-[359px]:px-2.5 max-[359px]:tracking-tight md:mb-7">
-            <span aria-hidden="true" className="pulse-dot h-1.5 w-1.5 rounded-full bg-coral max-[359px]:hidden" />
-            <span>{profile.role}</span>
+            <span aria-hidden="true" className="live-dot" />
+            <span className="text-live">{profile.availability.label}</span>
             <span aria-hidden="true">·</span>
             <span>{experience}</span>
             <span aria-hidden="true" className="hidden sm:inline">·</span>
-            <span className="hidden sm:inline">{projects.length} products shipped</span>
+            <span className="hidden sm:inline">{profile.locationShort}</span>
           </p>
 
           <h1 id="hero-title" className="display relative z-10">
             <span className="sr-only">
-              {profile.name}, {profile.role}: raw ideas, refined into products, platforms, dashboards, payment flows and AI
-              assistants.
+              {profile.name}, {profile.role}. Application &amp; Production Support. React.js, Node.js and REST APIs.
             </span>
             <span
               aria-hidden="true"
               className="text-fade block pb-[0.1em] text-[clamp(1.375rem,0.85rem+2.2vw,2.75rem)] leading-none font-medium"
             >
-              Raw ideas, refined into
+              {profile.name}
             </span>
-            <span aria-hidden="true" className="block text-[min(11.4vw,6.5rem)] leading-[1.05] font-bold">
-              <RotatingWord words={REFINED_INTO} />
+            {/* Two lines on phones, one from 640px up. The box always holds the tallest line. */}
+            <span aria-hidden="true" className="block text-[min(9vw,2.75rem)] leading-[1.05] font-bold sm:text-[min(5.5vw,4.75rem)]">
+              <RotatingWord words={ROLE_LINES} />
             </span>
           </h1>
         </div>
@@ -73,7 +59,7 @@ export function Hero({ experience }: { experience: string }) {
           <div className="grid items-end gap-6 lg:grid-cols-12">
             <div className="lg:col-span-6">
               <p className="font-mono text-[11px] tracking-wider text-faint uppercase">
-                [ 01 / {TOTAL_SECTIONS} ] — {profile.name}
+                [ 01 / {TOTAL_SECTIONS} ] — {profile.location}
               </p>
               <p className="mt-3 max-w-lg text-body text-pretty text-fg/85">{profile.tagline}</p>
             </div>

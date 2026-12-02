@@ -130,8 +130,8 @@ function resolveTitle(title?: string): string {
   return withName.length <= MAX_TITLE ? withName : title;
 }
 
-/** Search results truncate descriptions around 160 characters; cut at a word boundary instead. */
-const MAX_DESCRIPTION = 160;
+/** Long enough for the site description (about 185 characters); longer text is cut at a word boundary. */
+const MAX_DESCRIPTION = 200;
 
 function clampDescription(text: string): string {
   if (text.length <= MAX_DESCRIPTION) return text;

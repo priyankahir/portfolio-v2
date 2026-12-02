@@ -12,7 +12,7 @@ const RULES = [
   { rule: "Five states, not one.", post: "states-designers-dont-mock" },
 ];
 
-/** [ 07 / 09 ] — monospace rules that slide and light up on hover. */
+/** [ 09 / 10 ] — monospace rules that slide and light up on hover. */
 export function Principles() {
   return (
     <section id="principles" aria-labelledby="principles-title" className="defer-render border-t border-white/[0.06] py-14 md:py-20">

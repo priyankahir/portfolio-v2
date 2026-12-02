@@ -4,7 +4,7 @@ import { ProjectCards } from "@/components/projects/ProjectCards";
 import { ChapterLabel } from "@/components/ui/Section";
 import { featuredProjects } from "@/data/projects";
 
-/** [ 04 / 09 ] — six production products; each card opens its case-study page. */
+/** [ 05 / 10 ] — four production products; each card opens its case-study page. */
 export function Work() {
   return (
     <section id="work" aria-labelledby="work-title" className="relative border-t border-white/[0.06] py-14 md:py-20">
@@ -20,8 +20,8 @@ export function Work() {
           </div>
           <div className="max-w-xs space-y-1 md:text-right">
             <p className="font-mono text-xs leading-relaxed text-muted">
-              {featuredProjects.length} production SaaS products, from EHS compliance and an AI assistant to
-              franchise payments and stock trading.
+              Enterprise SaaS and commerce products in production, from EHS training with an AI assistant to
+              franchise payments, stock orders and assessment reports.
             </p>
             <Link
               href="/projects"

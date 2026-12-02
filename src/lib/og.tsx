@@ -144,7 +144,7 @@ export function renderOgImage({ eyebrow, title, subtitle, chips = [] }: OgOption
                   {siteConfig.name}
                 </div>
                 <div style={{ display: "flex", fontSize: 20, color: MUTED }}>
-                  {profile.role} · React · Node.js · MongoDB
+                  {profile.role} · React.js · Node.js · REST APIs
                 </div>
               </div>
             </div>

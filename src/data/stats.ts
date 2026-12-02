@@ -22,7 +22,7 @@ export const stats: Stat[] = [
   {
     label: "Industries",
     value: String(domainCount),
-    hint: "EHS, AI, fintech, assessment, trading, real estate",
+    hint: "Enterprise SaaS, franchise commerce, stock orders, assessment",
   },
   {
     label: "Payment gateways",

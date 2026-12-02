@@ -1,3 +1,4 @@
+import { HONEY_X, TOUCH } from "@/components/home/comb-layout";
 import { SLOT } from "@/components/home/scene/gl";
 import { SPINE_GLSL } from "@/components/home/scene/hive";
 
@@ -58,18 +59,51 @@ layout(location = ${SLOT.cellNormal}) in vec3 aFacing;
 layout(location = ${SLOT.cellInfo}) in vec2 aInfo;
 ${CAMERA}
 uniform float uTime, uGlow, uGrow, uSoak, uStretch, uSink;
+// The cursor on screen (x, y) and how strongly it shows (z).
+uniform vec3 uPointer;
+uniform float uAspect;
+// The cell a honey drop landed in, and seconds since it landed (below 0: none).
+uniform vec3 uSplash;
+uniform float uSplashAge;
+// Seconds since the scene appeared: a wave runs out from the centre once.
+uniform float uIntro;
 out vec3 vNormal;
 out vec3 vView;
 out float vHeat;
 out float vDepth;
+out float vFill;
+// Warm amber light from the cursor, the wake-up wave and a landing drop.
+out float vWarm;
 
 void main() {
   // The wave through the comb. Matches combWave in comb-layout.ts.
   float wave = max(0.0, sin(aInfo.y * 1.35 - uTime * 1.5));
-  vHeat = pow(wave, 5.0) * uGlow;
+
+  // Cells near the cursor glow and lift a little.
+  vec4 centre = uProjection * uModelView * vec4(aCell, 1.0);
+  vec2 offset = centre.xy / centre.w - uPointer.xy;
+  offset.x *= uAspect;
+  float near = exp(-dot(offset, offset) * 42.0) * uPointer.z;
+
+  // A landed drop fills its cell, and a ring of light spreads from it.
+  float landed = distance(aCell, uSplash);
+  float age = uSplashAge;
+  float live = step(0.0, age);
+  float ring = live * exp(-pow((landed - age * 2.4) * 2.2, 2.0)) * (1.0 - smoothstep(0.25, 1.5, age)) * step(0.05, landed);
+  vFill = live * (1.0 - step(0.05, landed)) * smoothstep(0.0, 0.2, age) * (1.0 - smoothstep(1.4, 3.0, age));
+
+  // The wake-up wave when the scene first appears.
+  float intro = exp(-pow(aInfo.y - (uIntro * 7.5 - 1.0), 2.0) * 0.9) * (1.0 - smoothstep(1.4, 2.4, uIntro));
+
+  vHeat = pow(wave, 5.0) * uGlow + near * 0.45 + ring * 0.35 + intro * 0.45;
+  vWarm = near + ring * 0.6 + intro * 0.6;
   vDepth = 0.5 - aPosition.y;
   // Cells barely rise while honey is on them, so they never poke through it.
-  float lift = wave * wave * mix(0.3, 0.04, uGrow * (1.0 - uSoak));
+  float covered = uGrow * (1.0 - uSoak)
+    * (1.0 - smoothstep(0.8, 1.7, abs(aCell.x - ${HONEY_X.toFixed(3)})))
+    * smoothstep(-1.6, -0.7, aCell.z - ${TOUCH.toFixed(3)});
+  float lift = wave * wave * mix(0.3, 0.04, uGrow * (1.0 - uSoak))
+    + (near * 0.16 + ring * 0.08 + intro * 0.28) * (1.0 - covered);
 
   // Stands the cell up along the direction it faces.
   vec3 n = aFacing;
@@ -91,12 +125,16 @@ uniform vec3 uColor;
 uniform vec3 uEdge;
 in float vHeat;
 in float vDepth;
+in float vFill;
+in float vWarm;
 ${STUDIO}
 ${TO_SCREEN}
 
 void main() {
   if (uPart > 1.5) {
-    outColor = vec4(toScreen(vec3(1.0, 0.055, 0.014) * (0.075 + vHeat * 0.8)), 1.0);
+    // Red light, or warm amber honey in a cell a drop has filled.
+    vec3 floorLight = vec3(1.0, 0.055, 0.014) * (0.075 + vHeat * 0.8);
+    outColor = vec4(toScreen(floorLight + vec3(1.0, 0.34, 0.05) * (vFill * 1.15 + vWarm * 0.55)), 1.0);
     return;
   }
   bool wall = uPart > 0.5;
@@ -104,7 +142,9 @@ void main() {
   light(normalize(vNormal) * (wall && !gl_FrontFacing ? -1.0 : 1.0), 36.0);
   vec3 color = wall ? satin(uColor, 0.0, vec3(0.0)) : satin(uColor, 0.3, uEdge);
   // Light from the floor spills up the inside of each cell.
-  if (wall) color += vec3(0.9, 0.05, 0.014) * vDepth * vDepth * (0.2 + vHeat * 0.9);
+  if (wall) color += vec3(0.9, 0.05, 0.014) * vDepth * vDepth * (0.2 + vHeat * 0.9) + vec3(0.9, 0.3, 0.04) * vDepth * (vFill * 0.55 + vWarm * 0.4);
+  // Rims catch a little of the warm light.
+  else color += vec3(1.0, 0.36, 0.08) * vWarm * 0.1;
   outColor = vec4(toScreen(color), 1.0);
 }`;
 
@@ -311,4 +351,35 @@ ${TO_SCREEN}
 void main() {
   float strength = 0.05 / distance(gl_PointCoord, vec2(0.5)) - 0.1;
   outColor = vec4(toScreen(uColor), clamp(strength * 0.6, 0.0, 1.0));
+}`;
+
+/* ---- A falling drop of honey: one round point, drawn where the CPU puts it ---- */
+
+export const DROP_VERTEX = /* glsl */ `
+uniform mat4 uProjection;
+uniform vec3 uDrop;
+uniform float uSize;
+
+void main() {
+  gl_Position = uProjection * vec4(uDrop, 1.0);
+  gl_PointSize = uSize;
+}`;
+
+export const DROP_FRAGMENT = /* glsl */ `
+uniform float uStretch, uOpacity;
+${TO_SCREEN}
+
+void main() {
+  // A round drop, narrower while it falls fast.
+  vec2 p = gl_PointCoord * 2.0 - 1.0;
+  p.x *= 1.0 + uStretch;
+  p.y += 0.18 * uStretch * (1.0 - p.y);
+  float d = length(p);
+  if (d > 1.0) discard;
+  float edge = smoothstep(1.0, 0.82, d);
+  float rim = smoothstep(0.45, 1.0, d);
+  vec3 color = mix(vec3(0.16, 0.025, 0.006), vec3(1.0, 0.42, 0.1), rim * 0.85);
+  // One small highlight, upper left.
+  color += vec3(1.0, 0.9, 0.78) * exp(-dot(p - vec2(-0.35, -0.38), p - vec2(-0.35, -0.38)) * 14.0) * 0.9;
+  outColor = vec4(toScreen(color), edge * mix(0.75, 1.0, rim) * uOpacity);
 }`;

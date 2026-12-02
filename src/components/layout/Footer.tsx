@@ -1,9 +1,8 @@
 import { ArrowRight, ArrowUp, ArrowUpRight, Mail } from "lucide-react";
 import Link from "next/link";
-import { LocalTime } from "@/components/layout/LocalTime";
 import { Logo } from "@/components/ui/Logo";
 import { NotOnPage } from "@/components/layout/NotOnPage";
-import { TOTAL_SECTIONS, navItems } from "@/data/navigation";
+import { TOTAL_SECTIONS, navItems, sectionMeta } from "@/data/navigation";
 import { profile } from "@/data/profile";
 
 /** The header's links, plus the pages it reaches in other ways. */
@@ -40,7 +39,7 @@ function HexRings() {
 }
 
 /**
- * Site-wide footer, "[ 09 / 09 ] CONTACT": one slim coral call to action,
+ * Site-wide footer, "[ 10 / 10 ] CONTACT": one slim coral call to action,
  * then a compact dark footer with the links. The contact page already says
  * the same thing, so it skips the call to action.
  */
@@ -55,12 +54,12 @@ export function Footer() {
             <HexRings />
             <div className="relative flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
               <div className="max-w-2xl">
-                <p className="font-mono text-[11px] tracking-[0.18em] uppercase">[ 09 / {TOTAL_SECTIONS} ] Contact</p>
+                <p className="font-mono text-[11px] tracking-[0.18em] uppercase">[ {sectionMeta("contact").number} / {TOTAL_SECTIONS} ] Contact</p>
                 <h2 id="contact-title" className="display mt-4 text-[clamp(1.875rem,1.4rem+1.9vw,3rem)] leading-[1.05]">
                   Hiring, or building something? Let&apos;s talk.
                 </h2>
                 <p className="mt-3 text-body text-pretty">
-                  Tell me about the role or the idea. I usually reply within a day.
+                  {profile.availability.statement} I usually reply within a day.
                 </p>
               </div>
               <div className="flex flex-col gap-3 sm:flex-row lg:shrink-0">
@@ -114,12 +113,6 @@ export function Footer() {
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-white/[0.08] py-2 text-xs text-faint">
           <p>
             © {year} {profile.name}
-          </p>
-          <p className="flex items-center gap-2">
-            <span aria-hidden="true" className="pulse-dot h-1.5 w-1.5 rounded-full bg-coral" />
-            <span>
-              Ahmedabad, <LocalTime /> IST
-            </span>
           </p>
           <a href="#main" className="inline-flex min-h-11 items-center gap-1.5 transition-colors hover:text-fg">
             Back to top <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />

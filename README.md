@@ -28,7 +28,7 @@ Never commit them.
 | Name | Needed for |
 | --- | --- |
 | `EMAIL_USER` | Gmail address that sends contact form messages |
-| `EMAIL_PASS` | Gmail **app password** for that address |
+| `EMAIL_PASS` | Gmail **app password** for that address (spaces are fine) |
 | `NEXT_PUBLIC_SITE_URL` | The live address, if it isn't `https://priyankbaldaniya.vercel.app` |
 | `GOOGLE_SITE_VERIFICATION`, `BING_SITE_VERIFICATION` | Optional: search console verification |
 
@@ -61,7 +61,6 @@ edits required.
 ```
 src/
   app/               routes; (site) group shares the chrome
-    api/contact/     contact form handler (validation + rate limit + honeypot)
     opengraph-image  generated social cards, one per route
     sitemap · robots · manifest · rss.xml
   components/
@@ -94,10 +93,11 @@ before deploying to any other address.
 
 ## Contact form
 
-`POST /api/contact` validates input, rejects bot submissions via a honeypot field,
-rate-limits to 3 messages per minute per IP, and sends through Gmail SMTP using
-`EMAIL_USER` / `EMAIL_PASS`. Without those variables the endpoint returns a 503 and
-the UI tells the visitor to email directly, so the site still works unconfigured.
+`POST /api/contact` (Node.js, Nodemailer over Gmail SMTP) validates input, rejects bots
+via a honeypot field, rate-limits to 3 messages per minute per IP, and sends with
+`EMAIL_USER` / `EMAIL_PASS`. If Gmail rejects the login, the server log says how to fix
+it, and the visitor gets their message as a ready-to-send email or WhatsApp message,
+so nothing is lost.
 
 ## Theming
 

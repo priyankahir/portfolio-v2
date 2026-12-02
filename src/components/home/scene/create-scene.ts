@@ -6,6 +6,7 @@ import {
   HONEY_X,
   TILT,
   VIEW_HEIGHT,
+  type CombCell,
   combCells,
   combFlatten,
   fitHive,
@@ -31,6 +32,8 @@ import {
   COMB_FRAGMENT,
   COMB_PARTS,
   COMB_VERTEX,
+  DROP_FRAGMENT,
+  DROP_VERTEX,
   FLY_FRAGMENT,
   FLY_VERTEX,
   HONEY_FRAGMENT,
@@ -47,14 +50,33 @@ import { Shape, cylinder, disc, torus } from "@/components/home/scene/shapes";
  *  - an open honeycomb whose cells rise and glow as a wave passes through
  *  - one thick flow of honey, over the comb and off its edge
  *  - small tech flies wandering around the whole hero
+ *  - and a few touches that answer the visitor: cells glow under the cursor,
+ *    flies keep away from it (or from a tap), drops of honey fall into cells
+ *    now and then, the comb wakes in one wave when it first appears, and the
+ *    scene tips back and the flies drift off as the page scrolls away
  *
  * Kept fast on purpose: no 3D library (see gl.ts), no lights or reflections,
  * motion calculated on the graphics card, and start-up split into small
- * steps. Nothing follows the cursor. It stops while off screen, and lowers
- * its resolution if the device can't keep up.
+ * steps. It stops while off screen, and lowers its resolution if the device
+ * can't keep up. With reduced motion, it's one still picture.
  */
 
 const SPECKS = 30;
+
+/** A drop of honey takes this long to fall, then its cell glows this long. */
+const DROP_FALL = 0.85;
+const DROP_GLOW = 3;
+/** How high above its cell a drop starts, in comb units. */
+const DROP_HEIGHT = 7;
+
+/** A view matrix applied to a point. */
+function apply(m: Mat4, [x, y, z]: Vec3): Vec3 {
+  return [
+    m[0] * x + m[4] * y + m[8] * z + m[12],
+    m[1] * x + m[5] * y + m[9] * z + m[13],
+    m[2] * x + m[6] * y + m[10] * z + m[14],
+  ];
+}
 
 interface SceneOptions {
   canvas: HTMLCanvasElement;
@@ -89,6 +111,7 @@ export function createScene({ canvas, hero, slot, animate, onReady, onLost }: Sc
     fly: startProgram(gl, FLY_VERTEX, FLY_FRAGMENT),
     image: startProgram(gl, IMAGE_VERTEX, IMAGE_FRAGMENT),
     speck: startProgram(gl, SPECK_VERTEX, SPECK_FRAGMENT),
+    drop: startProgram(gl, DROP_VERTEX, DROP_FRAGMENT),
   };
   const allPrograms: Program[] = Object.values(programs);
 
@@ -99,6 +122,17 @@ export function createScene({ canvas, hero, slot, animate, onReady, onLost }: Sc
   let density = 1;
   let halfWidth = 0;
   let reach = 1;
+  let fit = { y: 0, scale: 1 };
+  let cellList: CombCell[] = [];
+  /** The hero's size and place on the page, for the cursor and scrolling. */
+  const stage = { left: 0, top: 0, width: 1, height: 1 };
+
+  /** The cursor, in screen units from -1 to 1. Strength eases toward its target. */
+  const pointer = { x: 0, y: 0, target: 0, strength: 0, until: 0 };
+  /** How far the hero has scrolled away, from 0 to 1. */
+  let away = 0;
+  /** One drop of honey at a time: waiting, falling, then glowing in its cell. */
+  const drop = { phase: "wait" as "wait" | "fall" | "glow", time: 0, wait: 2.6, cell: [0, 0, 0] as Vec3 };
 
   let rims: Mesh | null = null;
   let walls: Mesh | null = null;
@@ -155,16 +189,23 @@ export function createScene({ canvas, hero, slot, animate, onReady, onLost }: Sc
     gl.viewport(0, 0, pixelWidth, pixelHeight);
     projection = perspective(CAMERA_FOV, width / height, 1, 60);
 
-    const fit = fitHive(width, height, space);
-    reach = fit.reach;
-    combView = place([0, fit.y, -CAMERA_Z], [TILT, 0, 0], fit.scale);
-    honeyView = place([HONEY_X * fit.scale, fit.y, -CAMERA_Z], [0, 0, 0], fit.scale);
+    const box = hero.getBoundingClientRect();
+    stage.left = box.left;
+    stage.top = box.top + window.scrollY;
+    stage.width = width;
+    stage.height = height;
 
-    if (fit.halfWidth !== halfWidth) {
-      halfWidth = fit.halfWidth;
+    const fitted = fitHive(width, height, space);
+    reach = fitted.reach;
+    fit = fitted;
+    placeHive();
+
+    if (fitted.halfWidth !== halfWidth) {
+      halfWidth = fitted.halfWidth;
       hive.uSide = combFlatten(halfWidth) / (2 * DOME);
       hive.uWide = Math.min(1, Math.max(0.7, halfWidth / 7));
       const list = combCells(halfWidth);
+      cellList = list;
       cellCount = list.length;
       cells ??= gl.createBuffer();
       gl.bindBuffer(gl.ARRAY_BUFFER, cells);
@@ -181,6 +222,17 @@ export function createScene({ canvas, hero, slot, animate, onReady, onLost }: Sc
     );
   }
 
+  /**
+   * Puts the comb and the honey in place. As the hero scrolls away, both tip
+   * back together and sink a little, so the honey stays on the comb.
+   */
+  function placeHive() {
+    const tip = away * 0.32;
+    const position = (x: number): Vec3 => [x, fit.y - away * 0.9, -CAMERA_Z - away * 2.5];
+    combView = place(position(0), [TILT + tip, 0, 0], fit.scale);
+    honeyView = place(position(HONEY_X * fit.scale), [tip, 0, 0], fit.scale);
+  }
+
   function drawCombPart(mesh: Mesh | null, part: keyof typeof COMB_PARTS) {
     if (!mesh) return;
     programs.comb.use({
@@ -193,6 +245,11 @@ export function createScene({ canvas, hero, slot, animate, onReady, onLost }: Sc
       uSoak: hive.uSoak,
       uColor: part === "wall" ? wallColor : rimColor,
       uEdge: rimEdge,
+      uPointer: [pointer.x, pointer.y, animate ? pointer.strength : 0],
+      uAspect: stage.width / stage.height,
+      uSplash: drop.cell,
+      uSplashAge: animate && drop.phase === "glow" ? drop.time : -1,
+      uIntro: animate ? elapsed : 99,
     });
     gl.bindVertexArray(mesh.vao);
     gl.drawElementsInstanced(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0, cellCount);
@@ -232,6 +289,8 @@ export function createScene({ canvas, hero, slot, animate, onReady, onLost }: Sc
       gl.drawArrays(gl.POINTS, 0, SPECKS);
     }
 
+    if (animate && drop.phase === "fall") drawDrop();
+
     gl.depthMask(true);
     flies.drawLogos();
 
@@ -247,6 +306,77 @@ export function createScene({ canvas, hero, slot, animate, onReady, onLost }: Sc
     gl.disable(gl.CULL_FACE);
     flies.drawWings();
     gl.bindVertexArray(null);
+  }
+
+  /** Where the falling drop is now, in view space. */
+  function drawDrop() {
+    const progress = Math.min(1, drop.time / DROP_FALL);
+    const target = apply(combView, drop.cell);
+    // Falls straight down the screen, speeding up.
+    const height = DROP_HEIGHT * fit.scale * (1 - progress * progress);
+    const position: Vec3 = [target[0], target[1] + height, target[2]];
+    const depth = -position[2];
+    const pixelsPerUnit = (stage.height / 2 / Math.tan((CAMERA_FOV * Math.PI) / 360)) * density;
+    programs.drop.use({
+      uProjection: projection,
+      uDrop: position,
+      uSize: Math.max(4, (0.34 * fit.scale * pixelsPerUnit) / depth) * 1.25,
+      uStretch: 0.12 + progress * 0.3,
+      // Fades in from off the top, and slips into the cell at the end.
+      uOpacity: Math.min(1, drop.time / 0.15) * (1 - Math.max(0, (progress - 0.9) / 0.1) * 0.6),
+    });
+    gl.bindVertexArray(null);
+    gl.drawArrays(gl.POINTS, 0, 1);
+  }
+
+  /** A visible cell, away from the honey and the comb's ragged edge. */
+  function pickCell(): Vec3 | null {
+    const open = cellList.filter(
+      (cell) =>
+        Math.abs(cell.x) < halfWidth * 0.72 &&
+        Math.abs(cell.x - HONEY_X) > 1.9 &&
+        cell.z > -1.2 &&
+        cell.z < 2.4
+    );
+    if (open.length === 0) return null;
+    const cell = open[Math.floor(Math.random() * open.length)];
+    return [cell.x, cell.y, cell.z];
+  }
+
+  function stepDrop(delta: number) {
+    drop.time += delta;
+    if (drop.phase === "wait" && drop.time > drop.wait) {
+      const cell = pickCell();
+      drop.time = 0;
+      if (cell) {
+        drop.cell = cell;
+        drop.phase = "fall";
+      }
+    } else if (drop.phase === "fall" && drop.time >= DROP_FALL) {
+      drop.phase = "glow";
+      drop.time = 0;
+    } else if (drop.phase === "glow" && drop.time >= DROP_GLOW) {
+      drop.phase = "wait";
+      drop.time = 0;
+      drop.wait = 1.2 + Math.random() * 2.4;
+    }
+  }
+
+  /** Eases the cursor's strength, and follows the page's scroll. */
+  function stepInput(delta: number, now: number) {
+    if (pointer.until && now > pointer.until) {
+      pointer.until = 0;
+      pointer.target = 0;
+    }
+    pointer.strength += (pointer.target - pointer.strength) * (1 - Math.exp(-delta * 7));
+    flies.setCursor(pointer.x, pointer.y, pointer.strength);
+
+    const next = Math.min(1, Math.max(0, (window.scrollY - stage.top) / (stage.height * 0.8)));
+    if (Math.abs(next - away) > 0.0005) {
+      away = next;
+      placeHive();
+    }
+    flies.setScatter(away);
   }
 
   function drawStill() {
@@ -283,6 +413,8 @@ export function createScene({ canvas, hero, slot, animate, onReady, onLost }: Sc
     const delta = Math.min((now - last) / 1000, 0.1);
     last = now;
     elapsed += delta;
+    stepInput(delta, now);
+    stepDrop(delta);
     setHiveTime(HEAD_START + elapsed, reach);
     flies.update(elapsed, Math.min(delta, 0.05));
     draw();
@@ -369,6 +501,33 @@ export function createScene({ canvas, hero, slot, animate, onReady, onLost }: Sc
   });
   visibility.observe(canvas);
 
+  /* ---- The cursor and taps. The canvas ignores the pointer; the hero listens. ---- */
+  function aim(event: PointerEvent) {
+    pointer.x = ((event.clientX - stage.left) / stage.width) * 2 - 1;
+    pointer.y = 1 - ((event.pageY - stage.top) / stage.height) * 2;
+  }
+  const move = (event: PointerEvent) => {
+    if (event.pointerType === "touch") return;
+    aim(event);
+    pointer.target = 1;
+    pointer.until = 0;
+  };
+  const leave = () => {
+    pointer.target = 0;
+  };
+  // On touch screens a tap lights the comb and scatters the flies for a moment.
+  const tap = (event: PointerEvent) => {
+    if (event.pointerType !== "touch") return;
+    aim(event);
+    pointer.target = 1;
+    pointer.until = performance.now() + 1100;
+  };
+  if (animate) {
+    hero.addEventListener("pointermove", move as EventListener, { passive: true });
+    hero.addEventListener("pointerleave", leave, { passive: true });
+    hero.addEventListener("pointerdown", tap as EventListener, { passive: true });
+  }
+
   // The graphics card can reset at any time.
   const lost = (event: Event) => {
     event.preventDefault();
@@ -384,6 +543,9 @@ export function createScene({ canvas, hero, slot, animate, onReady, onLost }: Sc
     update();
     resize.disconnect();
     visibility.disconnect();
+    hero.removeEventListener("pointermove", move as EventListener);
+    hero.removeEventListener("pointerleave", leave);
+    hero.removeEventListener("pointerdown", tap as EventListener);
   }
 
   return () => {

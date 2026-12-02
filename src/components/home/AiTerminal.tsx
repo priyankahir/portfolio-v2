@@ -85,7 +85,7 @@ export function AiTerminal() {
           <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
           <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
         </span>
-        <span className="flex-1 text-center font-mono text-[11px] text-faint">claude — ~/stockpilot</span>
+        <span className="flex-1 text-center font-mono text-[11px] text-faint">claude — ~/kubergrow</span>
         <span className="rounded-full border border-ai/30 px-2 py-0.5 font-mono text-[11px] tracking-wider text-ai uppercase">
           illustrative
         </span>

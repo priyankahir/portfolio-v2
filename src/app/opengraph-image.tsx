@@ -9,8 +9,8 @@ export const contentType = OG_CONTENT_TYPE;
 export default function Image() {
   return renderOgImage({
     eyebrow: profile.availability.label,
-    title: "I build MERN apps from schema to screen.",
-    subtitle: `${profile.role} · ${profile.location}`,
-    chips: ["MongoDB", "Express", "React", "Node.js", "Next.js"],
+    title: "I build, ship and support production web apps.",
+    subtitle: `${profile.role} & Application Support · ${profile.location}`,
+    chips: ["React.js", "Next.js", "Node.js", "REST APIs", "Production support"],
   });
 }

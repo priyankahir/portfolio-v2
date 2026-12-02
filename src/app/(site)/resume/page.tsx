@@ -11,17 +11,18 @@ import { profile } from "@/data/profile";
 import { stats } from "@/data/stats";
 import { projects } from "@/data/projects";
 import { skillGroups } from "@/data/skills";
-import { experienceStat, getExperience } from "@/lib/experience";
+import { experienceStat, getExperience, withExperience } from "@/lib/experience";
 import { breadcrumbSchema, jsonLdGraph, resumePageSchema } from "@/lib/json-ld";
 import { buildMetadata } from "@/lib/seo";
 import { formatMonth } from "@/lib/utils";
 
 export const metadata = buildMetadata({
   title: `Résumé — ${profile.role}`,
-  description: `Résumé of ${profile.name}, ${profile.role} in Ahmedabad: production MERN stack experience since January 2025, SaaS projects, skills and education.`,
+  description: `Résumé of ${profile.name}, ${profile.role} in Ahmedabad: production web apps and application support since January 2025, projects, skills and education.`,
   path: "/resume",
   keywords: [
-    "MERN stack developer resume",
+    "full stack developer resume",
+    "application support resume",
     "full stack developer CV",
     "Priyank Baldaniya resume",
   ],
@@ -51,7 +52,7 @@ export default function ResumePage() {
 
       <PageHeader
         title="Résumé"
-        description={`${profile.role} with ${experience.label} of professional experience across MongoDB, Express, React, Node.js and Next.js — experience, projects, skills and education on one page.`}
+        description={`${profile.role} with ${experience.label} of professional experience building and supporting production web applications with React.js, Next.js, Node.js and REST APIs. Experience, projects, skills and education on one page.`}
         crumbs={[
           { name: "Home", path: "/" },
           { name: "Résumé", path: "/resume" },
@@ -140,7 +141,7 @@ export default function ResumePage() {
               <ResumeRow title="Summary">
                 <div className="space-y-3 text-[15px] leading-relaxed text-muted">
                   {profile.summary.map((paragraph) => (
-                    <p key={paragraph}>{paragraph}</p>
+                    <p key={paragraph}>{withExperience(paragraph)}</p>
                   ))}
                 </div>
               </ResumeRow>
@@ -154,37 +155,35 @@ export default function ResumePage() {
                         <p className="shrink-0 font-mono text-[11px] text-faint">{job.location}</p>
                       </div>
 
-                      <ul className="mt-3 space-y-1.5">
+                      <ul className="mt-3 space-y-6">
                         {job.positions.map((position) => (
-                          <li
-                            key={position.title}
-                            className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4"
-                          >
-                            <span className="text-sm text-fg">
-                              {position.title}
-                              <span className="text-muted"> · {position.type}</span>
-                            </span>
-                            <span className="shrink-0 font-mono text-xs text-primary">
-                              <time dateTime={position.start}>{formatMonth(position.start)}</time>
-                              {" — "}
-                              {position.end ? (
-                                <time dateTime={position.end}>{formatMonth(position.end)}</time>
-                              ) : (
-                                "Present"
-                              )}
-                            </span>
-                          </li>
-                        ))}
-                      </ul>
-
-                      <ul className="mt-4 space-y-2">
-                        {job.highlights.map((highlight) => (
-                          <li key={highlight} className="flex gap-3 text-sm text-muted">
-                            <span
-                              aria-hidden="true"
-                              className="mt-2 h-1 w-1 shrink-0 rounded-full bg-primary"
-                            />
-                            <span className="leading-relaxed">{highlight}</span>
+                          <li key={position.title}>
+                            <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+                              <span className="text-sm text-fg">
+                                {position.title}
+                                <span className="text-muted"> · {position.type}</span>
+                              </span>
+                              <span className="shrink-0 font-mono text-xs text-primary">
+                                <time dateTime={position.start}>{formatMonth(position.start)}</time>
+                                {" — "}
+                                {position.end ? (
+                                  <time dateTime={position.end}>{formatMonth(position.end)}</time>
+                                ) : (
+                                  "Present"
+                                )}
+                              </span>
+                            </div>
+                            <ul className="mt-3 space-y-2">
+                              {position.highlights.map((highlight) => (
+                                <li key={highlight} className="flex gap-3 text-sm text-muted">
+                                  <span
+                                    aria-hidden="true"
+                                    className="mt-2 h-1 w-1 shrink-0 rounded-full bg-primary"
+                                  />
+                                  <span className="leading-relaxed">{highlight}</span>
+                                </li>
+                              ))}
+                            </ul>
                           </li>
                         ))}
                       </ul>
@@ -220,7 +219,7 @@ export default function ResumePage() {
                           {project.summary}
                         </p>
                         <p className="mt-3 font-mono text-[11px] leading-relaxed text-faint">
-                          {project.stack.slice(0, 6).join(" · ")}
+                          {project.stack.join(" · ")}
                         </p>
                       </Link>
                     </li>
@@ -269,7 +268,7 @@ export default function ResumePage() {
         {/* Closing call to action */}
         <div className="mx-auto mt-8 flex max-w-5xl flex-col items-start gap-4 rounded-[var(--radius-panel)] border border-line bg-surface p-6 sm:flex-row sm:items-center sm:justify-between print:hidden">
           <p className="text-sm text-fg">
-            <span className="font-semibold">{profile.availability.label}.</span>{" "}
+            <span className="font-semibold">{profile.availability.statement}</span>{" "}
             <span className="text-muted">Happy to share more detail on any role or project.</span>
           </p>
           <div className="flex shrink-0 gap-3">

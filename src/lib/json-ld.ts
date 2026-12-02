@@ -27,7 +27,7 @@ export function personSchema() {
     image: absoluteUrl(profile.avatar),
     jobTitle: profile.role,
     description: profile.availability.open
-      ? `${profile.tagline} ${profile.availability.label}, based in ${profile.location}.`
+      ? `${profile.tagline} ${profile.availability.statement} Based in ${profile.location}.`
       : profile.tagline,
     nationality: { "@type": "Country", name: "India" },
     knowsLanguage: SPOKEN_LANGUAGES.map(([name, code]) => ({

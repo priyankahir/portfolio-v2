@@ -2,60 +2,77 @@ import { hidePlaceholders } from "@/lib/placeholders";
 import type { Project } from "@/types";
 
 /**
- * Six production products, in the order they appear on the home page.
+ * Four production products, in the order they appear on the home page.
  *
  * Rules for this file:
  * - Facts only. Every decision below is something I built or wrote about.
+ * - `stack` is the card's tag list, exactly as on the résumé.
  * - No invented numbers: give an `impact` entry a `value` only once it has
  *   been measured.
  * - Search for "TODO" to find every placeholder that still needs real content.
  *   Placeholders show in development and are hidden on the live site. Keep a
  *   TODO note at the end of its text: everything after it is hidden too.
+ *
+ * Old case-study addresses redirect to these in next.config.ts.
  */
 const allProjects: Project[] = [
   {
-    id: "safeops-ai",
-    slug: "ai-safety-assistant-rag",
-    title: "SafeOps AI Assistant",
-    subtitle: "Claude API + RAG assistant inside an EHS platform",
-    domain: "AI / LLM",
+    id: "capability-work",
+    slug: "capability-work-ehs-platform",
+    title: "Capability.work",
+    subtitle: "EHS Training & Work Management Platform",
+    domain: "Enterprise SaaS",
+    highlight: "AI + Support System",
     year: "2025",
     status: "In Production",
     featured: true,
     summary:
-      "A Claude API assistant grounded with RAG over a vector database, an AI Report Builder that turns safety documents into structured summaries, and a live handoff from the AI to a human agent.",
+      "A multi-tenant enterprise platform for training, incidents, compliance and workforce operations, with ticketing, Action Plans, a RAG-based AI Assistant and live AI-to-human support.",
+    points: [
+      "Multi-tenant enterprise platform covering training, incident management, compliance and workforce operations.",
+      "Ticket management and Action Plan workflows to track support requests and corrective/preventive actions.",
+      "AI Assistant (RAG, vector database), AI Report Builder, and live support with AI-to-human escalation and real-time messaging.",
+    ],
     problem:
-      "Safety officers were digging through long policy PDFs and incident reports for answers that already existed somewhere in their own documents. A chatbot answering from general knowledge would have been worse than useless here. In compliance work, a confident wrong answer does more damage than no answer at all.",
-    role: "MERN Stack Developer — AI feature integration, UI and Express endpoints",
+      "EHS compliance is mostly a records problem. Training history, incidents, corrective actions and audit trails were scattered across spreadsheets and email, and safety officers dug through long policy documents for answers that already existed in their own files. The platform had to bring it together for many tenant organisations, answer questions from the customer's own documents, and hand a user to a person whenever the AI couldn't help.",
+    role: "Full Stack Developer — modules, ticketing, AI features and live support",
     approach: [
-      "Integrated the assistant on the Claude API with retrieval-augmented generation over a vector database, so answers come from the customer's own EHS documents instead of model recall.",
-      "Built the AI Report Builder: a user uploads a report, Claude analyses it, and the UI renders a structured summary with actionable safety recommendations.",
-      "Developed AI-driven form flows where follow-up questions adapt to the user's context and earlier answers.",
-      "Added answer-quality feedback (thumbs and star ratings) to show where the assistant needed work.",
-      "Wired the assistant into live support, so a conversation moves from the AI to an available human agent in real time.",
+      "Built responsive modules for training, incident management, compliance tracking and workforce operations on a multi-tenant architecture.",
+      "Developed ticket management and Action Plan workflows that track support requests and corrective and preventive actions (CAPA) from issue to close-out.",
+      "Built a support ticket system and live AI-to-human handoff over Socket.IO, where unresolved queries escalate from the AI Assistant to human agents with availability tracking.",
+      "Integrated the AI Assistant on the Claude API with retrieval-augmented generation over a vector database, so answers come from the customer's own documents instead of model recall.",
+      "Built the AI Report Builder: a user uploads a report, Claude analyses it, and the UI renders a structured summary with safety recommendations.",
+      "Created reusable components and dashboards that later modules ship against.",
     ],
     constraints: [
+      "Many organisations share one deployment, so tenant isolation can't depend on every developer remembering a filter.",
       "Answers must be traceable to the customer's own documents. Compliance is no place for plausible guesses.",
-      "Model responses take seconds, not milliseconds, so the wait had to be designed rather than hidden behind a spinner.",
       "Some questions need a person. The escalation had to happen inside the same conversation, with context intact.",
     ],
     architecture: {
       caption:
-        "The chat UI sends a question to the Express API, which retrieves matching passages from the vector database and sends a grounded prompt to Claude. The answer streams back to the UI with its sources. A handoff request goes over Socket.IO to the agent console, carrying the stored transcript from MongoDB.",
+        "Module screens read server data through TanStack Query and keep UI state in Zustand, over a tenant-scoped REST API on Node.js. Assistant questions retrieve matching passages from the vector database before a grounded prompt goes to Claude. A handoff moves the conversation over Socket.IO to a human agent, and every message is stored before it is broadcast.",
       lanes: [
         {
           label: "Browser",
           nodes: [
-            { id: "chat", label: "Chat UI", detail: "React · streaming", tone: "accent" },
-            { id: "report", label: "Report Builder", detail: "Upload → summary" },
-            { id: "agent", label: "Agent console", detail: "Live support" },
+            { id: "modules", label: "Modules & tickets", detail: "Training · incidents · CAPA" },
+            { id: "assistant", label: "AI Assistant", detail: "Chat · Report Builder", tone: "accent" },
+            { id: "support", label: "Live support", detail: "Agent console" },
+          ],
+        },
+        {
+          label: "Client state",
+          nodes: [
+            { id: "query", label: "TanStack Query", detail: "Server cache" },
+            { id: "zustand", label: "Zustand", detail: "UI state only" },
           ],
         },
         {
           label: "Server",
           nodes: [
-            { id: "api", label: "Express API", detail: "Auth · prompt assembly" },
-            { id: "socket", label: "Socket.IO", detail: "Handoff rooms" },
+            { id: "api", label: "REST API", detail: "Node.js · tenant scope" },
+            { id: "socket", label: "Socket.IO", detail: "Rooms · presence" },
           ],
         },
         {
@@ -63,21 +80,35 @@ const allProjects: Project[] = [
           nodes: [
             { id: "vector", label: "Vector DB", detail: "Retrieval (RAG)", tone: "ai" },
             { id: "claude", label: "Claude API", detail: "Grounded answer", tone: "ai" },
-            { id: "mongo", label: "MongoDB", detail: "Transcripts · ratings" },
+            { id: "db", label: "Database", detail: "Tenant-scoped records" },
           ],
         },
       ],
       edges: [
-        ["chat", "api", "question"],
-        ["report", "api", "document"],
+        ["modules", "query"],
+        ["modules", "zustand"],
+        ["query", "api", "REST"],
+        ["assistant", "api", "question"],
+        ["support", "socket", "ws"],
         ["api", "vector", "top-k"],
         ["api", "claude", "prompt"],
-        ["api", "mongo"],
-        ["chat", "socket", "handoff"],
-        ["socket", "agent"],
+        ["api", "db"],
+        ["socket", "db", "persist"],
       ],
     },
     decisions: [
+      {
+        tag: "State",
+        title: "Server data never goes in the global store",
+        body: "Anything that came from the API lives in TanStack Query: cached, deduplicated and refetched on its own rules. Zustand only holds what the server doesn't know about, like open panels, filters in progress and the current step. That split removed a whole class of 'stale copy' bugs.",
+        postSlug: "server-state-vs-client-state-react",
+      },
+      {
+        tag: "Access",
+        title: "Unscoped queries fail loudly",
+        body: "Every record carries a tenant id, and data access refuses to run without one. A forgotten filter becomes an error in development, not a data leak in production.",
+        postSlug: "multi-tenant-rbac-mern-saas",
+      },
       {
         tag: "AI",
         title: "Stream the tokens, hold back the sources",
@@ -91,139 +122,21 @@ const allProjects: Project[] = [
         postSlug: "socketio-ai-human-handoff",
       },
       {
-        tag: "Data",
-        title: "Feedback is data, not decoration",
-        body: "Thumbs and star ratings are stored against the specific answer. That turns 'the assistant feels off' into a list of questions it got wrong.",
-      },
-    ],
-    outcome:
-      "The AI layer became a working part of the product: grounded answers, structured report summaries, and a clear path to a person when the model can't close the loop.",
-    metrics: [
-      { label: "Grounding", value: "RAG + vector DB" },
-      { label: "Reporting", value: "AI Report Builder" },
-      { label: "Escalation", value: "AI → human handoff" },
-    ],
-    impact: [
-      { label: "Questions resolved without handoff" },
-      { label: "Median time to first token" },
-      { label: "Answers rated helpful" },
-    ],
-    stack: [
-      "React.js",
-      "Next.js",
-      "TypeScript",
-      "Node.js",
-      "Express.js",
-      "Claude API",
-      "RAG",
-      "Vector DB",
-      "Socket.IO",
-      "MongoDB",
-      "Zustand",
-      "Tailwind CSS",
-    ],
-  },
-  {
-    id: "safeops",
-    slug: "safeops-ehs-platform",
-    title: "SafeOps.work",
-    subtitle: "Multi-tenant EHS SaaS platform",
-    domain: "EHS SaaS",
-    year: "2025",
-    status: "In Production",
-    featured: true,
-    summary:
-      "A multi-tenant Environmental, Health & Safety platform for training, incidents, compliance and workforce operations. I built its core modules, ticketing and Action Plan workflows, and live support over Socket.IO.",
-    problem:
-      "EHS compliance is mostly a records problem. Training history, incidents, corrective actions and audit trails were scattered across spreadsheets and email. The platform had to bring all of it together for many tenant organisations without becoming an unusable enterprise maze.",
-    role: "MERN Stack Developer — modules, workflows and real-time support",
-    approach: [
-      "Built responsive modules for training, incident management, compliance tracking and workforce operations on a multi-tenant architecture.",
-      "Developed ticket management and Action Plan workflows that track corrective and preventive actions (CAPA) from issue to close-out.",
-      "Implemented live human support with AI-to-human handoff, agent availability status and real-time messaging over Socket.IO.",
-      "Created reusable component libraries and dashboards that later modules ship against.",
-    ],
-    constraints: [
-      "Many organisations share one deployment, so tenant isolation can't depend on every developer remembering a filter.",
-      "Record-heavy screens (incidents, audits, training history) have to stay responsive as data grows.",
-      "New modules keep arriving, so shared primitives had to beat one-off screens.",
-    ],
-    architecture: {
-      caption:
-        "Module screens read server data through TanStack Query and keep UI state in Zustand. Both talk to a tenant-scoped Express API backed by MongoDB, while live support runs over a Socket.IO channel.",
-      lanes: [
-        {
-          label: "Browser",
-          nodes: [
-            { id: "modules", label: "Module screens", detail: "Training · incidents · compliance" },
-            { id: "capa", label: "Tickets & Action Plans", detail: "CAPA workflows" },
-            { id: "support", label: "Live support", detail: "Chat widget" },
-          ],
-        },
-        {
-          label: "Client state",
-          nodes: [
-            { id: "query", label: "TanStack Query", detail: "Server cache", tone: "accent" },
-            { id: "zustand", label: "Zustand", detail: "UI state only" },
-          ],
-        },
-        {
-          label: "Server",
-          nodes: [
-            { id: "api", label: "Express API", detail: "JWT · tenant scope" },
-            { id: "socket", label: "Socket.IO", detail: "Rooms · presence" },
-          ],
-        },
-        {
-          label: "Data",
-          nodes: [{ id: "mongo", label: "MongoDB", detail: "tenantId on every doc" }],
-        },
-      ],
-      edges: [
-        ["modules", "query"],
-        ["capa", "query"],
-        ["modules", "zustand"],
-        ["query", "api", "REST"],
-        ["support", "socket", "ws"],
-        ["api", "mongo"],
-        ["socket", "mongo", "persist"],
-      ],
-    },
-    decisions: [
-      {
-        tag: "State",
-        title: "Server data never goes in the global store",
-        body: "Anything that came from the API lives in TanStack Query: cached, deduplicated and refetched on its own rules. Zustand only holds what the server doesn't know about, like open panels, filters in progress and the current step. That split removed a whole class of 'stale copy' bugs.",
-        postSlug: "server-state-vs-client-state-react",
-      },
-      {
-        tag: "Access",
-        title: "Unscoped queries fail loudly",
-        body: "Every document carries a tenantId, and data access refuses to run without one. A forgotten filter becomes an error in development, not a data leak in production.",
-        postSlug: "multi-tenant-rbac-mern-saas",
-      },
-      {
         tag: "Real-time",
         title: "Persist first, then broadcast",
-        body: "Support messages are written to MongoDB before they're emitted to the conversation's room. A client that reconnects can always rebuild the thread from the database, so a dropped socket never means a lost message.",
+        body: "Support messages are stored before they're emitted to the conversation's room. A client that reconnects can always rebuild the thread, so a dropped socket never means a lost message.",
         postSlug: "socketio-ai-human-handoff",
-      },
-      {
-        tag: "UI states",
-        title: "Five states per screen, not one",
-        body: "Every list and form gets an empty, loading, error, overflow and 320px state before it's considered done, along with a keyboard pass. Figma files rarely include them; users hit all of them.",
-        postSlug: "states-designers-dont-mock",
       },
     ],
     outcome:
-      "A shared component and data layer the team keeps building on. New modules ship against existing primitives, and a support conversation moves from AI to human without leaving the platform.",
+      "One platform for records, workflows and support. New modules ship against shared components, the assistant answers from the customer's own documents, and a conversation moves from AI to a human agent without leaving the platform.",
     metrics: [
       { label: "Tenancy", value: "Multi-tenant SaaS" },
       { label: "Workflows", value: "Tickets & Action Plans" },
-      { label: "Real-time", value: "Socket.IO support" },
+      { label: "AI", value: "RAG assistant + handoff" },
     ],
     impact: [
-      { label: "Modules shipped on shared primitives" },
+      { label: "Questions resolved without handoff" },
       { label: "Tenant organisations onboarded" },
     ],
     stack: [
@@ -231,43 +144,40 @@ const allProjects: Project[] = [
       "Next.js",
       "TypeScript",
       "Node.js",
-      "Express.js",
-      "MongoDB",
       "Socket.IO",
+      "REST APIs",
       "TanStack Query",
       "Zustand",
-      "Tailwind CSS",
-      "Shadcn UI",
+      "Claude API",
+      "RAG",
     ],
   },
   {
-    id: "franchiseflow",
-    slug: "franchiseflow-saas-platform",
-    title: "FranchiseFlow",
-    subtitle: "Multi-role franchise management SaaS",
-    domain: "Fintech / Franchise",
+    id: "chrgd",
+    slug: "chrgd-franchise-platform",
+    title: "CHRGD Technologies",
+    subtitle: "Franchise Management & Commerce SaaS Platform",
+    domain: "Franchise & Commerce",
     year: "2025",
     status: "In Production",
     featured: true,
     summary:
-      "A franchise management SaaS for admins, franchisors and franchisees, with role-based dashboards, Stripe and Razorpay payment workflows, and a POS integration that keeps figures tied to real sales.",
+      "Built and supported Stripe and Razorpay checkout flows, plus role-based dashboards for admins, franchisors and franchisees.",
     problem:
       "Three very different users (admin, franchisor and franchisee) needed the same franchise and payment data, each with its own slice and its own permissions. Payments had to work through two gateways without the rest of the codebase caring which one was in use.",
-    role: "MERN Stack Developer — full stack features, payments and RBAC",
+    role: "Full Stack Developer — checkout flows, dashboards and role-based access",
     approach: [
-      "Built multi-role interfaces for admins, franchisors and franchisees, with role-based access control deciding what each user can see and do.",
-      "Implemented payment workflows on both Stripe and Razorpay through REST APIs.",
-      "Connected order data through a POS integration, so dashboard figures reflect actual sales.",
-      "Developed operational dashboards scoped to each role's level of the business.",
+      "Built and supported Stripe and Razorpay checkout flows through REST APIs.",
+      "Built role-based dashboards for admins, franchisors and franchisees, each scoped to its own level of the business.",
     ],
     constraints: [
       "Three roles read the same data but must never see each other's slices.",
       "Two payment gateways with different APIs, webhooks and retry behaviour.",
-      "Dashboard numbers have to match what the POS actually recorded.",
+      "A payment is only final when the gateway confirms it, not when the browser comes back.",
     ],
     architecture: {
       caption:
-        "Three role-specific dashboards call one Express API, where RBAC middleware checks permissions. Payments go through a single adapter interface with Stripe and Razorpay implementations, verified by webhook, and sales arrive from the POS integration into MongoDB.",
+        "Three role-specific dashboards call one REST API, which checks permissions on every route. Payments go through a single adapter interface with Stripe and Razorpay implementations, confirmed by webhook.",
       lanes: [
         {
           label: "Browser",
@@ -280,17 +190,15 @@ const allProjects: Project[] = [
         {
           label: "Server",
           nodes: [
-            { id: "api", label: "Express API", detail: "RBAC middleware", tone: "accent" },
+            { id: "api", label: "REST API", detail: "Role-based access", tone: "accent" },
             { id: "pay", label: "Payment adapter", detail: "One interface" },
           ],
         },
         {
-          label: "Integrations & data",
+          label: "Gateways",
           nodes: [
             { id: "stripe", label: "Stripe", detail: "Webhooks" },
             { id: "razorpay", label: "Razorpay", detail: "Webhooks" },
-            { id: "pos", label: "POS", detail: "Sales feed" },
-            { id: "mongo", label: "MongoDB", detail: "Orders · payments" },
           ],
         },
       ],
@@ -301,8 +209,6 @@ const allProjects: Project[] = [
         ["api", "pay"],
         ["pay", "stripe"],
         ["pay", "razorpay"],
-        ["pos", "api", "sales"],
-        ["api", "mongo"],
       ],
     },
     decisions: [
@@ -326,42 +232,114 @@ const allProjects: Project[] = [
       },
     ],
     outcome:
-      "Payments run through Stripe and Razorpay inside the platform, and every role works from a dashboard scoped to its own permissions.",
+      "Checkout runs through Stripe and Razorpay inside the platform, and every role works from a dashboard scoped to its own permissions.",
     metrics: [
       { label: "Payments", value: "Stripe + Razorpay" },
-      { label: "Access", value: "3-tier RBAC" },
-      { label: "Data", value: "POS integration" },
+      { label: "Access", value: "Role-based dashboards" },
+      { label: "Users", value: "Admins · franchisors · franchisees" },
     ],
     impact: [
       { label: "Payment success rate" },
       { label: "Franchise outlets on the platform" },
     ],
-    stack: [
-      "React.js",
-      "TypeScript",
-      "Node.js",
-      "Express.js",
-      "MongoDB",
-      "Stripe",
-      "Razorpay",
-      "Zustand",
-      "Tailwind CSS",
-    ],
+    stack: ["React.js", "TypeScript", "Zustand", "Stripe", "Razorpay", "REST APIs"],
   },
   {
-    id: "mindmetric",
-    slug: "mindmetric-assessment-platform",
-    title: "MindMetric Insights",
-    subtitle: "Psychological assessment & reporting platform",
+    id: "kubergrow",
+    slug: "kubergrow-order-pricing-platform",
+    title: "KuberGrow",
+    subtitle: "Stock Order & Pricing Management Platform",
+    domain: "Commerce",
+    year: "2025",
+    status: "In Production",
+    featured: true,
+    summary:
+      "Order processing, pricing and inventory modules, keeping data consistent and the UI responsive under frequent stock and price updates.",
+    problem:
+      "High-volume stock orders with prices that change often. The UI had to stay accurate and responsive while the data moved underneath it, because a stale render shows the user the wrong price.",
+    role: "Full Stack Developer — order processing, pricing and inventory modules",
+    approach: [
+      "Developed modules for order processing, pricing and inventory management.",
+      "Implemented UI logic for high-volume orders with accurate pricing calculations and consistent data across screens.",
+      "Moved API data management to TanStack Query, so frequently changing data stays reliable without unnecessary refetches or re-renders.",
+    ],
+    constraints: [
+      "Prices change often, and a stale number on screen is a wrong number.",
+      "Large order tables where every keystroke has a render cost.",
+      "Several screens show the same price and must never disagree.",
+    ],
+    architecture: {
+      caption:
+        "Order, pricing and inventory screens read from a shared TanStack Query cache, keyed per query. One Axios client talks to the REST APIs for pricing, orders and stock.",
+      lanes: [
+        {
+          label: "Browser",
+          nodes: [
+            { id: "orders", label: "Order processing", detail: "Editable table" },
+            { id: "pricing", label: "Pricing screens", detail: "Frequent updates" },
+            { id: "inventory", label: "Inventory", detail: "Stock levels" },
+          ],
+        },
+        {
+          label: "Client data",
+          nodes: [
+            { id: "query", label: "TanStack Query", detail: "One cache · keyed", tone: "accent" },
+            { id: "axios", label: "Axios client", detail: "Single instance" },
+          ],
+        },
+        {
+          label: "Server",
+          nodes: [{ id: "api", label: "REST APIs", detail: "Pricing · orders · stock" }],
+        },
+      ],
+      edges: [
+        ["orders", "query"],
+        ["pricing", "query"],
+        ["inventory", "query"],
+        ["query", "axios"],
+        ["axios", "api", "REST"],
+      ],
+    },
+    decisions: [
+      {
+        tag: "Caching",
+        title: "One cache, one price",
+        body: "Prices live in the query cache under a shared key, not in component state. Every screen that shows a price subscribes to the same entry, so they can't drift apart, and identical requests are deduplicated.",
+        postSlug: "server-state-vs-client-state-react",
+      },
+      {
+        tag: "Performance",
+        title: "INP is the metric that hurts",
+        body: "On a large order table, slow interactions show up long before slow loads. Rows subscribe only to the data they render, so editing one quantity doesn't re-render the whole table.",
+        postSlug: "core-web-vitals-for-dashboards",
+      },
+    ],
+    outcome: "Pricing that keeps pace with the data, on screens that stay responsive under frequent stock and price updates.",
+    metrics: [
+      { label: "Data", value: "Frequent price updates" },
+      { label: "Modules", value: "Orders · pricing · inventory" },
+      { label: "Focus", value: "Consistent data" },
+    ],
+    impact: [
+      { label: "Re-renders per price update (before → after)" },
+      { label: "INP on the order table" },
+    ],
+    stack: ["React.js", "TypeScript", "TanStack Query", "Axios", "REST APIs"],
+  },
+  {
+    id: "rembrandt-advantage",
+    slug: "rembrandt-assessment-platform",
+    title: "Rembrandt Advantage",
+    subtitle: "Psychological Assessment Platform",
     domain: "Assessment",
     year: "2025",
     status: "In Production",
     featured: true,
     summary:
-      "A psychological assessment platform with client-specific reports. I built the template-driven report builder, with conditional form logic and API-driven rendering, so a new report format needs no code change.",
+      "Dynamic report-template builder with conditional forms and API-driven rendering, supporting different report formats per client.",
     problem:
       "Every client wanted their assessment report shaped differently, with different sections, scoring narratives and conditional branches. Hard-coding each layout would have meant a release for every new client.",
-    role: "MERN Stack Developer — report builder and form engine",
+    role: "Full Stack Developer — report builder and form engine",
     approach: [
       "Built a dynamic report-template builder, so customised assessment reports are composed without a code change.",
       "Implemented conditional form logic for variable assessment structures and personalised output.",
@@ -378,9 +356,7 @@ const allProjects: Project[] = [
       lanes: [
         {
           label: "API",
-          nodes: [
-            { id: "api", label: "REST API", detail: "Templates · responses" },
-          ],
+          nodes: [{ id: "api", label: "REST API", detail: "Templates · responses" }],
         },
         {
           label: "Schema",
@@ -436,175 +412,7 @@ const allProjects: Project[] = [
       { label: "Report templates in use" },
       { label: "Time to launch a new client format" },
     ],
-    stack: ["React.js", "TypeScript", "Node.js", "REST APIs", "React Hook Form", "Tailwind CSS"],
-  },
-  {
-    id: "stockpilot",
-    slug: "stockpilot-trading-platform",
-    title: "StockPilot",
-    subtitle: "Bulk stock ordering, pricing & inventory",
-    domain: "Stock Trading",
-    year: "2025",
-    status: "In Production",
-    featured: true,
-    summary:
-      "A bulk stock ordering, pricing and inventory platform. I built the ordering and pricing modules, using TanStack Query to keep fast-changing price data accurate with fewer re-renders.",
-    problem:
-      "High-volume stock operations with prices that change often. The UI had to stay accurate and responsive while the data moved underneath it, because a stale render shows the user the wrong price.",
-    role: "MERN Stack Developer — ordering, pricing and inventory modules",
-    approach: [
-      "Developed modules for bulk stock purchasing, order processing, pricing and inventory management.",
-      "Implemented UI logic for high-volume transactions with accurate pricing calculations and consistent data across screens.",
-      "Moved API data management to TanStack Query, so frequently changing data stays reliable without unnecessary refetches or re-renders.",
-    ],
-    constraints: [
-      "Prices change often, and a stale number on screen is a wrong number.",
-      "Bulk orders mean large editable tables where every keystroke has a render cost.",
-      "Several screens show the same price and must never disagree.",
-    ],
-    architecture: {
-      caption:
-        "Order and pricing screens read from a shared TanStack Query cache, keyed per query. One Axios client talks to the REST APIs for pricing, orders and inventory, which store data in MongoDB.",
-      lanes: [
-        {
-          label: "Browser",
-          nodes: [
-            { id: "orders", label: "Bulk order builder", detail: "Editable table" },
-            { id: "pricing", label: "Pricing screens", detail: "Live prices" },
-            { id: "inventory", label: "Inventory", detail: "Stock levels" },
-          ],
-        },
-        {
-          label: "Client data",
-          nodes: [
-            { id: "query", label: "TanStack Query", detail: "One cache · keyed", tone: "accent" },
-            { id: "axios", label: "Axios client", detail: "Single instance" },
-          ],
-        },
-        {
-          label: "Server & data",
-          nodes: [
-            { id: "api", label: "REST APIs", detail: "Pricing · orders · stock" },
-            { id: "mongo", label: "MongoDB", detail: "Per product + warehouse" },
-          ],
-        },
-      ],
-      edges: [
-        ["orders", "query"],
-        ["pricing", "query"],
-        ["inventory", "query"],
-        ["query", "axios"],
-        ["axios", "api", "REST"],
-        ["api", "mongo"],
-      ],
-    },
-    decisions: [
-      {
-        tag: "Caching",
-        title: "One cache, one price",
-        body: "Prices live in the query cache under a shared key, not in component state. Every screen that shows a price subscribes to the same entry, so they can't drift apart, and identical requests are deduplicated.",
-        postSlug: "server-state-vs-client-state-react",
-      },
-      {
-        tag: "Performance",
-        title: "INP is the metric that hurts",
-        body: "On a bulk order table, slow interactions show up long before slow loads. Rows subscribe only to the data they render, so editing one quantity doesn't re-render the whole table.",
-        postSlug: "core-web-vitals-for-dashboards",
-      },
-      {
-        tag: "Data",
-        title: "Inventory per product and warehouse",
-        body: "Stock is modelled from the access pattern: one document per product per warehouse, indexed for the queries the screens actually run, instead of an ever-growing array inside the product.",
-        postSlug: "mongodb-schema-design-indexes",
-      },
-    ],
-    outcome: "Pricing that keeps pace with the data, on screens that stay responsive at transaction volume.",
-    metrics: [
-      { label: "Data", value: "Fast-moving prices" },
-      { label: "Scale", value: "Bulk transactions" },
-      { label: "Focus", value: "Render cost" },
-    ],
-    impact: [
-      { label: "Re-renders per price update (before → after)" },
-      { label: "INP on the order table" },
-    ],
-    stack: ["React.js", "TypeScript", "TanStack Query", "Axios", "Node.js", "REST APIs", "MongoDB", "Tailwind CSS"],
-  },
-  {
-    id: "skyline",
-    slug: "skyline-real-estate-platform",
-    title: "Skyline Residences",
-    subtitle: "Luxury real estate platform",
-    domain: "Real Estate",
-    year: "2025",
-    status: "Live",
-    featured: true,
-    draft: true,
-    summary:
-      "A responsive real estate site with media-heavy property pages. I built the dynamic layouts, optimised image loading and added transform-only Framer Motion transitions.",
-    problem:
-      "Real estate sites live or die on imagery, and imagery is exactly what wrecks load performance. The brief wanted a premium visual feel without a four-second LCP.",
-    role: "MERN Stack Developer — TODO: confirm scope (frontend only, or API too?)",
-    approach: [
-      "Built a fully responsive property platform with dynamic layout sections and smooth navigation for prospective buyers.",
-      "Optimised media loading so large property imagery streams in without blocking first paint.",
-      "Used Framer Motion for section transitions limited to transform and opacity, keeping animation off the layout path.",
-      "TODO: add the listing, search or enquiry features you built.",
-    ],
-    constraints: [
-      "Large, high-quality property imagery on every page.",
-      "TODO: add client, content or timeline constraints.",
-    ],
-    architecture: {
-      caption:
-        "Property pages are rendered with Next.js and serve optimised imagery through next/image. Data source and enquiry handling are still to be documented.",
-      lanes: [
-        {
-          label: "Browser",
-          nodes: [
-            { id: "pages", label: "Property pages", detail: "Responsive layouts", tone: "accent" },
-            { id: "motion", label: "Transitions", detail: "Transform-only" },
-          ],
-        },
-        {
-          label: "Next.js",
-          nodes: [
-            { id: "render", label: "Rendering", detail: "TODO: SSG / SSR?" },
-            { id: "image", label: "next/image", detail: "Optimised media" },
-          ],
-        },
-        {
-          label: "Data",
-          nodes: [{ id: "data", label: "Content source", detail: "TODO: CMS, API or static?" }],
-        },
-      ],
-      edges: [
-        ["pages", "render"],
-        ["pages", "image"],
-        ["render", "data"],
-      ],
-    },
-    decisions: [
-      {
-        tag: "Performance",
-        title: "Imagery off the critical path",
-        body: "Only the first visible image is prioritised, and the rest load as they approach the viewport at the size the layout actually needs. TODO: confirm the exact technique and add before/after numbers.",
-      },
-      {
-        tag: "Rendering",
-        title: "Motion that never moves layout",
-        body: "Section transitions animate transform and opacity only, so they run on the compositor and can't cause layout shift.",
-      },
-    ],
-    outcome:
-      "A visually heavy site that keeps large imagery off the critical rendering path. TODO: add the outcome in your own words.",
-    metrics: [
-      { label: "Media", value: "Optimised loading" },
-      { label: "Layout", value: "Fully responsive" },
-      { label: "Motion", value: "Transform-only" },
-    ],
-    impact: [{ label: "Mobile LCP" }, { label: "Lighthouse performance score" }],
-    stack: ["Next.js", "React.js", "TypeScript", "Tailwind CSS", "Framer Motion"],
+    stack: ["React.js", "TypeScript", "Tailwind CSS", "REST APIs"],
   },
 ];
 

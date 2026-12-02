@@ -1,4 +1,5 @@
 import { profile } from "@/data/profile";
+import { experiencePhrase } from "@/lib/experience";
 
 /**
  * Canonical origin for the deployed site.
@@ -13,10 +14,11 @@ export const siteConfig = {
   url: siteUrl,
   name: profile.name,
   shortName: "Priyank B.",
-  // Kept under ~60 characters so search results don't truncate it.
-  title: `${profile.name} — ${profile.role}`,
-  description:
-    "Priyank Baldaniya, MERN stack developer in Ahmedabad, India. Production SaaS: Express APIs, MongoDB, payments, real-time and AI features, and fast React UIs.",
+  title: `${profile.name} | ${profile.role} & Application Support`,
+  /** A getter, so the experience figure is worked out when a page renders. */
+  get description() {
+    return `${profile.role} with ${experiencePhrase()} of experience in React.js, Next.js, Node.js and REST APIs, plus hands-on production support, troubleshooting and release support. Immediate joiner.`;
+  },
   locale: "en_IN",
   language: "en",
   themeColor: {
@@ -25,13 +27,14 @@ export const siteConfig = {
   },
   keywords: [
     "Priyank Baldaniya",
-    "MERN stack developer",
     "full stack developer",
+    "application support engineer",
+    "production support",
     "React developer",
     "Next.js developer",
     "Node.js developer",
-    "MERN stack developer Ahmedabad",
-    "full stack developer India",
+    "full stack developer Ahmedabad",
+    "immediate joiner",
     "portfolio",
   ],
 } as const;
@@ -41,7 +44,7 @@ export const siteConfig = {
  * `lastModified` in the sitemap instead of the build time, so crawlers only
  * see a change when the content actually changed. Bump it when you edit them.
  */
-export const contentUpdatedAt = "2026-11-29";
+export const contentUpdatedAt = "2026-12-02";
 
 /** Builds an absolute URL from a site-relative path. */
 export function absoluteUrl(path = "/"): string {

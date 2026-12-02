@@ -169,7 +169,7 @@ export default async function ProjectPage({ params }: Params) {
                   {post && (
                     <Link
                       href={`/blog/${post.slug}`}
-                      className="group mt-6 inline-flex items-center gap-1.5 font-mono text-[11px] text-primary"
+                      className="group mt-4 inline-flex min-h-11 items-center gap-1.5 font-mono text-[11px] text-primary"
                     >
                       <span className="link-underline">Deep dive: {post.title}</span>
                       <ArrowUpRight className="h-3 w-3 shrink-0" aria-hidden="true" />

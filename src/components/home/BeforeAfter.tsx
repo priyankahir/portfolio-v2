@@ -6,13 +6,13 @@ import { ChapterLabel } from "@/components/ui/Section";
 
 /** Each row restates a real project's problem and what replaced it. */
 const ROWS = [
-  { project: "SafeOps.work", slug: "safeops-ehs-platform", before: "Scattered spreadsheets", after: "One tenant-safe platform" },
-  { project: "MindMetric Insights", slug: "mindmetric-assessment-platform", before: "A release per client", after: "Reports as config" },
-  { project: "StockPilot", slug: "stockpilot-trading-platform", before: "Stale prices", after: "One cache, one price" },
+  { project: "Capability.work", slug: "capability-work-ehs-platform", before: "Scattered spreadsheets", after: "One tenant-safe platform" },
+  { project: "Rembrandt Advantage", slug: "rembrandt-assessment-platform", before: "A release per client", after: "Reports as config" },
+  { project: "KuberGrow", slug: "kubergrow-order-pricing-platform", before: "Stale prices", after: "One cache, one price" },
 ];
 
 /**
- * [ 05 / 09 ] — before → after as three slim rows. They play in turn: the
+ * [ 06 / 10 ] — before → after as three slim rows. They play in turn: the
  * problem is struck out, light runs along the wire, and the answer lights
  * up. It runs on time alone, never on scroll, and everything stays readable
  * throughout. See "BEFORE / AFTER" in globals.css.

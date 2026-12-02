@@ -4,7 +4,8 @@ import { profile } from "@/data/profile";
 import { CONTACT_LIMITS as LIMITS, EMAIL_PATTERN } from "@/lib/contact-limits";
 
 export const runtime = "nodejs";
-
+/** Room for a slow SMTP handshake; the transport gives up well before this. */
+export const maxDuration = 30;
 
 /**
  * Fixed-window rate limit, per instance. Enough to blunt casual abuse of a
@@ -36,75 +37,108 @@ function clientKey(request: Request): string {
   return forwarded?.split(",")[0]?.trim() ?? "unknown";
 }
 
-export async function POST(request: Request) {
-  if (rateLimited(clientKey(request))) {
-    return NextResponse.json(
-      { error: "Too many messages. Please try again in a minute." },
-      { status: 429 }
-    );
-  }
-
-  let payload: Record<string, unknown>;
+/**
+ * The form sends JSON once its script has loaded. Before that (a slow phone,
+ * or no JavaScript) the browser posts it as a normal form, so accept both.
+ */
+async function readPayload(request: Request): Promise<{ fields: Record<string, unknown>; isForm: boolean } | null> {
+  const type = request.headers.get("content-type") ?? "";
   try {
-    payload = await request.json();
+    if (type.includes("application/json")) return { fields: await request.json(), isForm: false };
+    if (type.includes("form")) {
+      return { fields: Object.fromEntries((await request.formData()).entries()), isForm: true };
+    }
   } catch {
-    return NextResponse.json({ error: `Couldn't read that message. Please email me instead: ${profile.email}` }, { status: 400 });
+    // Falls through to the "couldn't read" answer below.
+  }
+  return null;
+}
+
+/** Explains the failures that need the owner to act, in the server log only. */
+function logSendFailure(error: unknown) {
+  const { code, responseCode } = (error ?? {}) as { code?: string; responseCode?: number };
+  if (code === "EAUTH" || responseCode === 535) {
+    console.error(
+      "[contact] Gmail rejected EMAIL_USER / EMAIL_PASS (535). The app password was revoked or is wrong. " +
+        "Create a new one at https://myaccount.google.com/apppasswords (2-Step Verification must be on), " +
+        "set it as EMAIL_PASS in .env and in Vercel → Settings → Environment Variables, then redeploy."
+    );
+  } else if (code === "ETIMEDOUT" || code === "ECONNECTION" || code === "ESOCKET") {
+    console.error(`[contact] Couldn't reach Gmail's SMTP server (${code}).`);
+  }
+  console.error("[contact] send failed:", error);
+}
+
+export async function POST(request: Request) {
+  const payload = await readPayload(request);
+  const isForm = payload?.isForm ?? false;
+
+  /** JSON for the script; a redirect back to the contact page for a plain form post. */
+  const reply = (status: number, error?: string, extra?: Record<string, unknown>) => {
+    if (isForm) {
+      const target = new URL("/contact", request.url);
+      target.searchParams.set(status < 300 ? "sent" : "failed", "1");
+      target.hash = "contact-form";
+      return NextResponse.redirect(target, 303);
+    }
+    return NextResponse.json(error ? { error, ...extra } : { ok: true }, { status });
+  };
+
+  if (rateLimited(clientKey(request))) {
+    return reply(429, "Too many messages. Please try again in a minute.");
   }
 
-  const name = String(payload.name ?? "").trim();
-  const email = String(payload.email ?? "").trim();
-  const subject = String(payload.subject ?? "").trim();
-  const message = String(payload.message ?? "").trim();
-  const honeypot = String(payload.company ?? "").trim();
+  if (!payload) {
+    return reply(400, `Couldn't read that message. Please email me instead: ${profile.email}`, { fallback: true });
+  }
+
+  const { fields } = payload;
+  const name = String(fields.name ?? "").trim();
+  const email = String(fields.email ?? "").trim();
+  const subject = String(fields.subject ?? "").trim();
+  const message = String(fields.message ?? "").trim();
+  const honeypot = String(fields.company ?? "").trim();
 
   // A filled honeypot means a bot — accept silently so it doesn't retry.
-  if (honeypot) {
-    return NextResponse.json({ ok: true }, { status: 200 });
-  }
+  if (honeypot) return reply(200);
 
   if (name.length < LIMITS.name.min || name.length > LIMITS.name.max) {
-    return NextResponse.json({ error: "Please enter a valid name." }, { status: 400 });
+    return reply(400, "Please enter a valid name.");
   }
   if (!EMAIL_PATTERN.test(email) || email.length > LIMITS.email.max) {
-    return NextResponse.json(
-      { error: "Please enter a valid email address." },
-      { status: 400 }
-    );
+    return reply(400, "Please enter a valid email address.");
   }
   if (message.length < LIMITS.message.min || message.length > LIMITS.message.max) {
-    return NextResponse.json(
-      { error: `Message must be between ${LIMITS.message.min} and ${LIMITS.message.max} characters.` },
-      { status: 400 }
-    );
+    return reply(400, `Message must be between ${LIMITS.message.min} and ${LIMITS.message.max} characters.`);
   }
   if (subject.length > LIMITS.subject.max) {
-    return NextResponse.json({ error: "Subject is too long." }, { status: 400 });
+    return reply(400, "Subject is too long.");
   }
 
-  const user = process.env.EMAIL_USER;
-  const pass = process.env.EMAIL_PASS;
+  const user = process.env.EMAIL_USER?.trim();
+  // Google shows app passwords in groups of four ("abcd efgh ijkl mnop").
+  // Pasted with the spaces, they still work.
+  const pass = process.env.EMAIL_PASS?.replace(/\s+/g, "");
 
   if (!user || !pass) {
     console.error("[contact] EMAIL_USER / EMAIL_PASS are not configured");
-    return NextResponse.json(
-      { error: "Messaging isn't configured right now — please email me directly." },
-      { status: 503 }
-    );
+    return reply(503, "The form isn't available right now. Please email me directly.", { fallback: true });
   }
 
   try {
     const transporter = nodemailer.createTransport({
       service: "gmail",
       auth: { user, pass },
+      connectionTimeout: 10_000,
+      greetingTimeout: 10_000,
+      socketTimeout: 15_000,
     });
 
     await transporter.sendMail({
       from: `"Portfolio contact" <${user}>`,
       to: profile.email,
       replyTo: { name, address: email },
-      subject: subject
-        ? `[Portfolio] ${subject}`
-        : `[Portfolio] New message from ${name}`,
+      subject: subject ? `[Portfolio] ${subject}` : `[Portfolio] New message from ${name}`,
       text: [
         `Name: ${name}`,
         `Email: ${email}`,
@@ -117,13 +151,10 @@ export async function POST(request: Request) {
         .join("\n"),
     });
 
-    return NextResponse.json({ ok: true }, { status: 200 });
+    return reply(200);
   } catch (error) {
     // Log server-side; never leak transport details to the client.
-    console.error("[contact] send failed:", error);
-    return NextResponse.json(
-      { error: "Couldn't send that message. Please email me directly." },
-      { status: 502 }
-    );
+    logSendFailure(error);
+    return reply(502, "Couldn't send that message. Please email me directly.", { fallback: true });
   }
 }

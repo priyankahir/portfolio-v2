@@ -2,28 +2,31 @@ import type { Profile } from "@/types";
 
 export const profile: Profile = {
   name: "Priyank Baldaniya",
-  role: "MERN Stack Developer",
-  headline: "MERN Stack Developer — MongoDB, Express, React, Node.js & Next.js",
+  role: "Full Stack Developer",
+  headline: "Full Stack Developer & Application Support — React.js, Next.js, Node.js and REST APIs",
   // Single source for every experience figure on the site. Never store a
   // computed duration anywhere — use `getExperience()` from src/lib/experience.
   careerStart: "2025-01-01",
   tagline:
-    "I engineer the software businesses run on: API, data, interface and AI, built as one product. Six in production.",
+    "I build, ship and support production web applications, from clean React interfaces to stable APIs and fast issue resolution.",
+  // `{experience}` is filled in at render time by `withExperience()` in
+  // src/lib/experience, so the figure is always current.
   summary: [
-    "I work on the parts of a product that carry the most weight: role-based dashboards, ticketing workflows, Stripe and Razorpay payments, report builders and an AI assistant with a live human fallback.",
-    "On the server, that means Express APIs with JWT auth and Mongoose schemas built around real access patterns. On the client, it means server-rendered React with deliberate caching, and every loading, empty and error state handled before it ships.",
+    "I'm a Full Stack Developer with {experience} of experience building, maintaining and supporting customer-facing production web applications using JavaScript, TypeScript, React.js, Next.js and Node.js. I enjoy connecting frontend and backend systems through REST APIs and real-time Socket.IO, and I'm comfortable troubleshooting live production issues by analysing console logs, network requests and API responses to find the root cause quickly.",
+    "I built a support ticket system and an AI-to-human escalation workflow for an enterprise SaaS platform, along with AI features like a RAG-based AI Assistant and an AI Report Builder, and commerce flows like Stripe/Razorpay checkout and stock order and pricing management. I support releases through Git and GitHub Actions CI/CD in Agile/Scrum teams, I'm ready to work in rotational shifts for 24x7 support, and I'm available to join immediately.",
   ],
   location: "Ahmedabad, Gujarat, India",
   locationShort: "AHMEDABAD, IN",
   email: "priyankahir333@gmail.com",
-  phone: "+91 99797 00935",
+  phone: "+91 99797-00935",
   phoneRaw: "919979700935",
   avatar: "/images/profile.png",
-  resumePath: "/images/Priyank_Baldaniya_FullStack.pdf",
-  resumeFileName: "Priyank-Baldaniya-MERN-Stack-Developer.pdf",
+  resumePath: "/Priyank_Baldaniya_Resume.pdf",
+  resumeFileName: "Priyank_Baldaniya_Resume.pdf",
   availability: {
     open: true,
-    label: "Open to MERN stack & full stack roles",
+    label: "Immediate joiner",
+    statement: "Available to join immediately. Open to Full Stack Developer and Application Support roles.",
   },
   socials: [
     {
@@ -34,7 +37,7 @@ export const profile: Profile = {
     },
     {
       label: "LinkedIn",
-      url: "https://www.linkedin.com/in/priyank-baldaniya-6073002b6/",
+      url: "https://www.linkedin.com/in/priyank-baldaniya-6073002b6",
       icon: "linkedin",
       handle: "priyank-baldaniya",
     },
@@ -48,7 +51,7 @@ export const profile: Profile = {
       label: "WhatsApp",
       url: "https://wa.me/919979700935",
       icon: "whatsapp",
-      handle: "+91 99797 00935",
+      handle: "+91 99797-00935",
     },
   ],
 };

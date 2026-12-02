@@ -5,10 +5,10 @@ const PHASES = [
   { title: "Model the data", desc: "Access patterns first, then Mongoose schemas and indexes for the queries the screens actually run." },
   { title: "Guard the API", desc: "Express middleware for auth, permissions and tenant scope, so no route can forget them." },
   { title: "Build the screens", desc: "Server Components by default, with loading, empty, error and 320px states before it's done." },
-  { title: "Ship & watch", desc: "Node services on AWS EC2 with PM2, and automated checks in GitHub Actions." },
+  { title: "Ship & verify", desc: "Releases through Git and GitHub Actions CI/CD, then sanity checks on the key user flows after deploy." },
 ];
 
-/** [ 07 / 09 ] — four phases, each stamped with a honeycomb cell. */
+/** [ 08 / 10 ] — four phases, each stamped with a honeycomb cell. */
 export function Process() {
   return (
     <section id="process" aria-labelledby="process-title" className="relative overflow-hidden border-t border-white/[0.06] py-14 md:py-20">

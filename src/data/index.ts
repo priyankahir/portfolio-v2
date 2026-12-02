@@ -6,8 +6,8 @@
 
 export { profile } from "./profile";
 export { stats } from "./stats";
-export { skillGroups, skillLevels, allSkills } from "./skills";
-export { experiences, currentPosition, education, timeline } from "./experience";
+export { skillGroups, allSkills } from "./skills";
+export { experiences, currentPosition, education } from "./experience";
 export { projects, featuredProjects, getProjectBySlug } from "./projects";
 export { faqs } from "./approach";
 export { navItems, homeSectionIds } from "./navigation";

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { type HomeSectionId, TOTAL_SECTIONS, sectionMeta } from "@/data/navigation";
 import { cn } from "@/lib/utils";
 
-/** "[ 02 / 09 ] SKILLS" — the bracketed chapter label used across the site. */
+/** "[ 02 / 10 ] SKILLS" — the bracketed chapter label used across the site. */
 export function ChapterLabel({
   section,
   children,

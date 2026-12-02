@@ -1,137 +1,107 @@
-import type { SkillGroup, SkillLevel } from "@/types";
+import type { SkillGroup } from "@/types";
 
 /**
- * Levels describe how often a skill is used, not a self-rated score.
- * Keep them honest: "daily" means it's in the code I touch every week.
+ * Six categories, matching the résumé. `logo` is a symbol id in
+ * public/icons/tech.svg (Simple Icons, CC0); skills without a brand mark
+ * (concepts, practices) simply have none.
  */
-export const skillLevels: Record<SkillLevel, { label: string; description: string }> = {
-  daily: {
-    label: "Daily driver",
-    description: "Used every week in production code.",
-  },
-  comfortable: {
-    label: "Comfortable",
-    description: "Shipped to production; reach for it without a tutorial.",
-  },
-  working: {
-    label: "Working knowledge",
-    description: "Used on real work; still building depth.",
-  },
-};
-
-/** Ordered the way a MERN engineer's week is: client, server, data, then the rest. */
 export const skillGroups: SkillGroup[] = [
   {
     id: "frontend",
-    title: "React & Next.js",
-    description:
-      "Server Components first, client components only where interaction needs them, and TypeScript everywhere.",
+    title: "Languages & Frontend",
+    icon: "code",
+    description: "Typed, responsive React and Next.js interfaces, with server and client state kept apart.",
     skills: [
-      { name: "React.js", level: "daily" },
-      { name: "Next.js App Router", level: "daily" },
-      { name: "TypeScript", level: "daily" },
-      { name: "JavaScript (ES6+)", level: "daily" },
-      { name: "Server Components", level: "comfortable" },
-      { name: "SSR / SSG / ISR", level: "comfortable" },
-      { name: "HTML5 & CSS3", level: "daily" },
+      { name: "JavaScript (ES6+)", logo: "javascript" },
+      { name: "TypeScript", logo: "typescript" },
+      { name: "HTML5", logo: "html5" },
+      { name: "CSS3", logo: "css" },
+      { name: "React.js", logo: "react" },
+      { name: "Next.js (SSR, SSG)", logo: "nextdotjs" },
+      { name: "Zustand" },
+      { name: "Context API" },
+      { name: "TanStack Query", logo: "reactquery" },
+      { name: "React Hook Form", logo: "reacthookform" },
+      { name: "Tailwind CSS", logo: "tailwindcss" },
+      { name: "Shadcn UI", logo: "shadcnui" },
+      { name: "Responsive Design" },
     ],
   },
   {
     id: "backend",
-    title: "Node.js & Express",
-    description:
-      "REST APIs with authentication and authorisation enforced at the boundary, not bolted on later.",
+    title: "Backend, APIs & Messaging",
+    icon: "server",
+    description: "REST APIs and real-time messaging that connect the interface to the data.",
     skills: [
-      { name: "Node.js", level: "daily" },
-      { name: "Express.js", level: "daily" },
-      { name: "REST API design", level: "comfortable" },
-      { name: "Middleware", level: "comfortable" },
-      { name: "JWT authentication", level: "comfortable" },
-      { name: "Role-based access control", level: "working" },
+      { name: "Node.js", logo: "nodedotjs" },
+      { name: "Express.js", logo: "express" },
+      { name: "REST APIs" },
+      { name: "MongoDB", logo: "mongodb" },
+      { name: "Socket.IO", logo: "socketdotio" },
+      { name: "Axios", logo: "axios" },
+      { name: "JSON", logo: "json" },
+      { name: "Yup" },
+      { name: "Stripe / Razorpay Integration", logo: "stripe" },
     ],
   },
   {
-    id: "database",
-    title: "MongoDB",
-    description:
-      "Schemas modelled on how the data is read, with indexes for the queries the app actually runs.",
+    id: "support",
+    title: "Application & Production Support",
+    icon: "support",
+    description: "Keeping live applications healthy: find the root cause, fix or escalate, then verify.",
     skills: [
-      { name: "MongoDB", level: "daily" },
-      { name: "Mongoose", level: "comfortable" },
-      { name: "Schema design & indexing", level: "comfortable" },
+      { name: "Incident Troubleshooting" },
+      { name: "Root Cause Analysis" },
+      { name: "Log Analysis (console, network/API)" },
+      { name: "Production Bug Fixing" },
+      { name: "Ticket Handling & Escalation" },
+      { name: "Post-Release Sanity Checks" },
+      { name: "Support Documentation" },
     ],
   },
   {
-    id: "state",
-    title: "State, data & forms",
-    description:
-      "Server state in TanStack Query, UI state in Zustand, and forms validated before they submit.",
+    id: "deployment",
+    title: "Deployment & Tools",
+    icon: "deploy",
+    description: "Git-based releases through CI/CD, reviewed and checked in the browser.",
     skills: [
-      { name: "TanStack Query", level: "daily" },
-      { name: "Zustand", level: "daily" },
-      { name: "Context API", level: "daily" },
-      { name: "React Hook Form", level: "comfortable" },
-      { name: "Yup", level: "comfortable" },
-      { name: "Zod", level: "working" },
-      { name: "Axios", level: "daily" },
+      { name: "Git", logo: "git" },
+      { name: "GitHub", logo: "github" },
+      { name: "GitHub Actions (CI/CD)", logo: "githubactions" },
+      { name: "Release Support" },
+      { name: "Code Reviews" },
+      { name: "Chrome DevTools", logo: "googlechrome" },
+      { name: "Lighthouse", logo: "lighthouse" },
+      { name: "Vite", logo: "vite" },
+      { name: "Figma", logo: "figma" },
     ],
   },
   {
-    id: "realtime-ai",
-    title: "Real-time, payments & AI",
-    description:
-      "The integrations that make a SaaS product feel finished: live support, money movement and grounded AI.",
+    id: "performance-ai",
+    title: "Performance & AI",
+    icon: "performance",
+    description: "Faster pages, and AI features grounded in the customer's own data.",
     skills: [
-      { name: "Socket.IO", level: "comfortable" },
-      { name: "Stripe", level: "comfortable" },
-      { name: "Razorpay", level: "comfortable" },
-      { name: "Claude API", level: "working" },
-      { name: "RAG interfaces", level: "working" },
-      { name: "Streaming LLM UI", level: "working" },
-      { name: "AI-to-human handoff", level: "comfortable" },
-      { name: "Claude Code & Cursor", level: "daily" },
+      { name: "Code Splitting" },
+      { name: "Lazy Loading" },
+      { name: "Rendering & Image Optimization" },
+      { name: "SEO" },
+      { name: "Claude API", logo: "claude" },
+      { name: "RAG" },
+      { name: "Vector Databases" },
     ],
   },
   {
-    id: "ui",
-    title: "UI engineering",
-    description:
-      "True to Figma, responsive from 320px up, and accessible by construction rather than by audit.",
+    id: "process",
+    title: "Process & Soft Skills",
+    icon: "team",
+    description: "Sprints, estimates and clear handovers across QA, backend and product.",
     skills: [
-      { name: "Tailwind CSS", level: "daily" },
-      { name: "Responsive design", level: "daily" },
-      { name: "Shadcn UI / Radix", level: "comfortable" },
-      { name: "Framer Motion", level: "comfortable" },
-      { name: "Figma to code", level: "comfortable" },
-      { name: "Design systems", level: "working" },
-      { name: "Accessibility (WCAG 2.2 AA)", level: "working" },
-    ],
-  },
-  {
-    id: "performance",
-    title: "Performance & SEO",
-    description:
-      "Less JavaScript shipped, fewer wasted renders, and metadata that's correct on every route.",
-    skills: [
-      { name: "Core Web Vitals", level: "comfortable" },
-      { name: "Code splitting & lazy loading", level: "comfortable" },
-      { name: "Image optimisation", level: "comfortable" },
-      { name: "Technical SEO", level: "comfortable" },
-      { name: "Lighthouse", level: "comfortable" },
-    ],
-  },
-  {
-    id: "devops",
-    title: "Deployment & workflow",
-    description:
-      "Git-based team workflows, checks in CI, and Node services kept alive on AWS EC2 with PM2.",
-    skills: [
-      { name: "Git & GitHub", level: "daily" },
-      { name: "Vite", level: "comfortable" },
-      { name: "Agile / Scrum", level: "comfortable" },
-      { name: "GitHub Actions", level: "working" },
-      { name: "AWS EC2", level: "working" },
-      { name: "PM2", level: "working" },
+      { name: "Agile/Scrum" },
+      { name: "Sprint Planning & Estimation" },
+      { name: "Cross-team Coordination (QA, Backend, Product)" },
+      { name: "Clear Communication" },
+      { name: "Shift Handover Readiness" },
     ],
   },
 ];

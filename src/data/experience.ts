@@ -9,7 +9,7 @@ import { profile } from "./profile";
 export const experiences: Experience[] = [
   {
     id: "vivansh-infotech",
-    company: "Vivansh Infotech LLP",
+    company: "Vivansh InfoTech",
     location: "Ahmedabad, India",
     positions: [
       {
@@ -18,7 +18,17 @@ export const experiences: Experience[] = [
         start: "2025-04",
         end: null,
         summary:
-          "Full stack features across EHS, AI, franchise, stock and assessment SaaS products.",
+          "Develop, maintain and support production web applications for enterprise SaaS and commerce clients.",
+        highlights: [
+          "Develop, maintain and support customer-facing production web applications with React.js, Next.js, TypeScript and JavaScript for multiple enterprise SaaS and commerce clients.",
+          "Troubleshoot production issues by analysing browser console logs, network requests and API responses, finding whether the fault is in the UI, API or data, and coordinating fixes with backend teams.",
+          "Integrate frontend with backend services through REST APIs and Socket.IO, handling validation, error states and real-time data flow between client and server.",
+          "Built a support ticket system and live AI-to-human handoff (Socket.IO) for Capability.work, where unresolved queries escalate from an AI Assistant (Claude API, RAG) to human agents with availability tracking.",
+          "Support releases through Git and GitHub Actions CI/CD, take part in code reviews, and verify key user flows after deployment to catch regressions early.",
+          "Improved stability and performance with lazy loading, code splitting and rendering optimization, raising Lighthouse scores; built reusable components that sped up team delivery.",
+          "Work in Agile sprints with QA, backend, design and product teams, contributing to sprint planning and estimation.",
+        ],
+        tags: ["React.js", "Next.js", "TypeScript", "Node.js", "Socket.IO", "GitHub Actions"],
       },
       {
         title: "Web Developer Intern",
@@ -27,62 +37,26 @@ export const experiences: Experience[] = [
         start: profile.careerStart.slice(0, 7),
         end: "2025-03",
         summary:
-          "Responsive React and Tailwind CSS interfaces from Figma, REST API integration and form validation.",
+          "Responsive React.js and Tailwind CSS interfaces from Figma, with REST API integration and Yup validation.",
+        highlights: [
+          "Built responsive interfaces with React.js and Tailwind CSS from Figma designs, and integrated REST APIs with Yup validation, reducing invalid data submissions.",
+          "Worked in Git-based workflows (branches, pull requests, reviews) across Agile development cycles.",
+        ],
+        tags: ["React.js", "Tailwind CSS", "Figma", "REST APIs", "Yup"],
       },
     ],
-    highlights: [
-      "Build SaaS features end to end with MongoDB, Express.js, React.js, Node.js, Next.js and TypeScript.",
-      "Design REST APIs with Express middleware, JWT auth, role-based access and Mongoose schemas.",
-      "Integrate Stripe and Razorpay payments and Socket.IO real-time support, including AI-to-human handoff.",
-      "Ship reusable UI with Tailwind CSS and Shadcn UI, and improve Lighthouse scores and technical SEO.",
-    ],
     stack: [
-      "MongoDB",
-      "Express.js",
       "React.js",
-      "Node.js",
       "Next.js",
       "TypeScript",
+      "JavaScript",
+      "Node.js",
+      "REST APIs",
+      "Socket.IO",
       "TanStack Query",
       "Zustand",
-      "Socket.IO",
-      "Tailwind CSS",
+      "GitHub Actions",
     ],
-  },
-];
-
-/**
- * The career timeline on the home page: intern → developer → current scope.
- * Dates are ISO months; `null` means "now". Copy is drawn from the positions
- * and highlights above — keep the two in sync.
- */
-export const timeline: {
-  date: string | null;
-  title: string;
-  kind: string;
-  body: string;
-  tags: string[];
-}[] = [
-  {
-    date: "2025-01",
-    title: "Web Developer Intern",
-    kind: "Internship · Vivansh Infotech LLP",
-    body: "Started on the frontend: responsive React and Tailwind CSS interfaces built from Figma, REST API integration, and form validation that catches problems before they reach the server.",
-    tags: ["React.js", "Tailwind CSS", "Figma → code", "REST APIs"],
-  },
-  {
-    date: "2025-04",
-    title: "Web Developer",
-    kind: "Full-time · Vivansh Infotech LLP",
-    body: "Moved to full-time and full stack: Express APIs with JWT auth and role-based access, Mongoose schemas, and features across EHS, franchise, stock and assessment products.",
-    tags: ["Node.js", "Express.js", "MongoDB", "TypeScript"],
-  },
-  {
-    date: null,
-    title: "Current scope",
-    kind: "Six products in production",
-    body: "Own features end to end, from the schema to the screen: Stripe and Razorpay payments, Socket.IO live support, a Claude API assistant with RAG, and performance and SEO work on the frontends.",
-    tags: ["Payments", "Socket.IO", "Claude API", "Core Web Vitals"],
   },
 ];
 

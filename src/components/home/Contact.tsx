@@ -41,9 +41,9 @@ export function Contact() {
           </ul>
 
           <p className="mt-6 flex items-start gap-3 text-small text-muted">
-            <span aria-hidden="true" className="pulse-dot mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+            <span aria-hidden="true" className="live-dot mt-2" />
             <span>
-              <span className="text-fg">{profile.availability.label}.</span> Currently{" "}
+              <span className="text-fg">{profile.availability.statement}</span> Currently{" "}
               {currentPosition.title} at {currentPosition.company}, based in {profile.location}.
             </span>
           </p>

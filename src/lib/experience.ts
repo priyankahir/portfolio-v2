@@ -75,6 +75,22 @@ export function getExperience(now: Date = new Date()) {
 }
 
 /**
+ * Experience for running text: "2+ years", or "nearly 2 years" in the last
+ * quarter before a full year, so prose never rounds up past the real figure.
+ */
+export function experiencePhrase(now: Date = new Date()): string {
+  const { years, months, label } = getExperience(now);
+  if (months >= 9) return `nearly ${plural(years + 1, "year")}`;
+  if (years) return `${years}+ ${years === 1 ? "year" : "years"}`;
+  return label.toLowerCase();
+}
+
+/** Fills the `{experience}` slot in content text, such as `profile.summary`. */
+export function withExperience(text: string, now: Date = new Date()): string {
+  return text.replaceAll("{experience}", experiencePhrase(now));
+}
+
+/**
  * The experience tile for stat grids. The leading number stays numeric so the
  * count-up animation can run on it: "1" + " yr 9 mos".
  */

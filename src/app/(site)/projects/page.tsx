@@ -8,9 +8,9 @@ import { buildMetadata } from "@/lib/seo";
 export const metadata = buildMetadata({
   title: "Case Studies",
   description:
-    "Six MERN case studies from production SaaS: a Claude + RAG assistant, a multi-tenant EHS platform, franchise payments, report builders, stock trading, real estate.",
+    "Full stack case studies from production: Capability.work (EHS SaaS with an AI Assistant and live support), CHRGD Technologies, KuberGrow and Rembrandt Advantage.",
   path: "/projects",
-  keywords: ["MERN stack case studies", "Next.js SaaS projects", "Node.js Express projects"],
+  keywords: ["full stack developer case studies", "React Next.js SaaS projects", "production support projects"],
 });
 
 export default function ProjectsPage() {
@@ -26,7 +26,7 @@ export default function ProjectsPage() {
           ]),
           collectionPageSchema({
             name: "Case studies",
-            description: "MERN stack case studies across EHS, AI, fintech, assessment, trading and real estate.",
+            description: "Full stack case studies across enterprise SaaS, franchise commerce, stock orders and assessment.",
             path: "/projects",
             items: projects.map((project) => ({ name: project.title, path: `/projects/${project.slug}` })),
           })

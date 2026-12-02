@@ -10,9 +10,9 @@ import { buildMetadata } from "@/lib/seo";
 
 export const metadata = buildMetadata({
   title: "Contact",
-  description: `Contact ${profile.name}, ${profile.role} in Ahmedabad, India, about MERN stack and full stack roles: email, WhatsApp or the contact form.`,
+  description: `Contact ${profile.name}, ${profile.role} in Ahmedabad, India. Available to join immediately for Full Stack Developer and Application Support roles.`,
   path: "/contact",
-  keywords: ["contact MERN stack developer", "hire MERN developer Ahmedabad"],
+  keywords: ["hire full stack developer Ahmedabad", "application support developer", "immediate joiner"],
 });
 
 export default function ContactPage() {
@@ -35,7 +35,7 @@ export default function ContactPage() {
             Hiring, or building something? <em className="text-muted">Let&apos;s talk.</em>
           </>
         }
-        description="Open to MERN stack and full stack roles: on-site in Ahmedabad, hybrid or remote. I read every message and usually reply within a day."
+        description={`${profile.availability.statement} On-site in Ahmedabad, hybrid or remote. I read every message and usually reply within a day.`}
         crumbs={[
           { name: "Home", path: "/" },
           { name: "Contact", path: "/contact" },

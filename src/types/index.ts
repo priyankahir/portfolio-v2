@@ -30,7 +30,7 @@ export interface Profile {
    */
   careerStart: string;
   tagline: string;
-  /** 2–3 paragraphs for the About section */
+  /** 2–3 paragraphs for the About text. `{experience}` is filled in at render time. */
   summary: string[];
   location: string;
   /** Short form for badges, e.g. "AHMEDABAD, IN" */
@@ -44,7 +44,10 @@ export interface Profile {
   resumeFileName: string;
   availability: {
     open: boolean;
+    /** Short badge text, e.g. "Immediate joiner". */
     label: string;
+    /** The full sentence for contact areas. */
+    statement: string;
   };
   socials: SocialLink[];
 }
@@ -57,20 +60,17 @@ export interface Stat {
   hint: string;
 }
 
-/**
- * How often a skill is used — not a self-rated score.
- * daily = Daily driver · comfortable = Comfortable · working = Working knowledge
- */
-export type SkillLevel = "daily" | "comfortable" | "working";
-
 export interface Skill {
   name: string;
-  level: SkillLevel;
+  /** Symbol id in public/icons/tech.svg (a Simple Icons slug), when the tool has a logo. */
+  logo?: string;
 }
 
 export interface SkillGroup {
   id: string;
   title: string;
+  /** The category's icon, resolved in src/components/home/Skills.tsx. */
+  icon: "code" | "server" | "support" | "deploy" | "performance" | "team";
   description: string;
   skills: Skill[];
 }
@@ -85,12 +85,13 @@ export interface ExperiencePosition {
   end: string | null;
   /** One line on what this stage covered */
   summary: string;
+  /** What this stage involved, as résumé bullets. */
+  highlights: string[];
+  /** A few tools from this stage, shown as tags on the home page. */
+  tags: string[];
 }
 
-/**
- * One company, with every stage worked there. Responsibilities live at the
- * company level so they're never repeated per stage.
- */
+/** One company, with every stage worked there. Each stage has its own bullets. */
 export interface Experience {
   id: string;
   company: string;
@@ -98,7 +99,6 @@ export interface Experience {
   location: string;
   /** Most recent first */
   positions: ExperiencePosition[];
-  highlights: string[];
   stack: string[];
 }
 
@@ -166,11 +166,15 @@ export interface Project {
   subtitle: string;
   /** Domain badge, e.g. "EHS SaaS" */
   domain: string;
+  /** Small label on the card, e.g. "AI + Support System". */
+  highlight?: string;
   year: string;
   status: "Live" | "In Production" | "Internal" | "Archived";
   featured: boolean;
   /** One-liner used on cards and meta descriptions */
   summary: string;
+  /** Shown on the card as a short list in place of the summary, when given. */
+  points?: string[];
   /** Case study: Problem → My role → Constraints → Architecture → Decisions → Outcome → Stack */
   problem: string;
   role: string;

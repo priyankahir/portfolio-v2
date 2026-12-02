@@ -6,10 +6,9 @@ import {
   profile,
   projects,
   skillGroups,
-  skillLevels,
   sortedPosts,
 } from "@/data";
-import { getExperience } from "@/lib/experience";
+import { getExperience, withExperience } from "@/lib/experience";
 import { absoluteUrl, siteConfig } from "@/lib/site";
 import { formatDateRange, formatMonth } from "@/lib/utils";
 import type { PostBlock } from "@/types";
@@ -23,13 +22,8 @@ import type { PostBlock } from "@/types";
 const link = (title: string, path: string, description?: string) =>
   `- [${title}](${absoluteUrl(path)})${description ? `: ${description}` : ""}`;
 
-const coreSkills = Array.from(
-  new Set(
-    skillGroups.flatMap((group) =>
-      group.skills.filter((skill) => skill.level === "daily").map((skill) => skill.name)
-    )
-  )
-);
+/** The first two groups: languages, frontend, backend and APIs. */
+const coreSkills = skillGroups.slice(0, 2).flatMap((group) => group.skills.map((skill) => skill.name));
 
 const contactLine = `Email ${profile.email} · ${absoluteUrl("/contact")}`;
 
@@ -42,14 +36,14 @@ function keyFacts(): string[] {
     `- Experience: ${experience.label} (professional since ${experience.since})`,
     `- Current position: ${currentPosition.title} at ${currentPosition.company}`,
     `- Core skills: ${coreSkills.join(", ")}`,
-    `- Availability: ${profile.availability.open ? profile.availability.label : "Not currently looking"}`,
+    `- Availability: ${profile.availability.open ? profile.availability.statement : "Not currently looking"}`,
     `- Contact: ${contactLine}`,
   ];
 }
 
 const sitePages = () => [
   link("Home", "/", `Overview of ${profile.name}'s work, experience timeline, skills and writing`),
-  link("Case studies", "/projects", "Problem, role, constraints, key decisions and outcome for six products"),
+  link("Case studies", "/projects", `Problem, role, constraints, key decisions and outcome for ${projects.length} products`),
   link("Resume", "/resume", "Experience, education and skills on one page"),
   link("Resume (PDF)", profile.resumePath, "Downloadable resume"),
   link("Contact", "/contact", "Email, WhatsApp and contact form"),
@@ -81,7 +75,7 @@ export function buildLlmsTxt(): string {
     "",
     "## Blog",
     "",
-    link("All articles", "/blog", "Engineering notes on React, Next.js and the MERN stack"),
+    link("All articles", "/blog", "Engineering notes on React, Next.js, Node.js and production web apps"),
     ...sortedPosts.map((post) => link(post.title, `/blog/${post.slug}`, post.excerpt)),
     "",
     "## Optional",
@@ -124,7 +118,7 @@ export function buildLlmsFullTxt(): string {
     "",
     "## Summary",
     "",
-    ...profile.summary.flatMap((paragraph) => [paragraph, ""]),
+    ...profile.summary.flatMap((paragraph) => [withExperience(paragraph), ""]),
     "## Experience",
     "",
   ];
@@ -133,15 +127,12 @@ export function buildLlmsFullTxt(): string {
     sections.push(
       `### ${experience.company} — ${experience.location}`,
       "",
-      ...experience.positions.map(
-        (position) =>
-          `- ${position.title} (${position.type}), ${formatDateRange(position.start, position.end)}: ${position.summary}`
-      ),
-      "",
-      "Responsibilities:",
-      "",
-      ...experience.highlights.map((highlight) => `- ${highlight}`),
-      "",
+      ...experience.positions.flatMap((position) => [
+        `#### ${position.title} (${position.type}), ${formatDateRange(position.start, position.end)}`,
+        "",
+        ...position.highlights.map((highlight) => `- ${highlight}`),
+        "",
+      ]),
       `Stack: ${experience.stack.join(", ")}`,
       ""
     );
@@ -180,7 +171,7 @@ export function buildLlmsFullTxt(): string {
       "",
       group.description,
       "",
-      `${group.skills.map((skill) => `${skill.name} (${skillLevels[skill.level].label.toLowerCase()})`).join(", ")}`,
+      group.skills.map((skill) => skill.name).join(", "),
       ""
     );
   }

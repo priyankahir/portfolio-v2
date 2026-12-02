@@ -27,7 +27,7 @@ const WORKFLOW = [
 
 const POSTS = ["frontend-for-rag-chatbot", "socketio-ai-human-handoff", "server-state-vs-client-state-react"];
 
-/** [ 06 / 09 ] — AI shipped in products, and AI in the daily workflow. */
+/** [ 07 / 10 ] — AI shipped in products, and AI in the daily workflow. */
 export function AiNative() {
   const posts = POSTS.map(getPostBySlug).filter((post): post is Post => Boolean(post));
 
@@ -58,7 +58,7 @@ export function AiNative() {
           </div>
           <div className="lg:col-span-7">
             <p data-reveal className="mb-6 font-mono text-[11px] tracking-[0.2em] text-ai uppercase">
-              01 — In the product · shipped in SafeOps
+              01 — In the product · shipped in Capability.work
             </p>
             <ul data-reveal className="grid gap-px overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.08] sm:grid-cols-2">
               {SHIPPED.map((item, index) => (
@@ -75,10 +75,10 @@ export function AiNative() {
               ))}
             </ul>
             <Link
-              href="/projects/ai-safety-assistant-rag"
+              href="/projects/capability-work-ehs-platform"
               className="mt-3 inline-flex min-h-11 items-center gap-1.5 font-mono text-[11px] tracking-wider text-ai uppercase hover:underline"
             >
-              Read the SafeOps AI case study <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+              Read the Capability.work case study <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
             </Link>
           </div>
         </div>

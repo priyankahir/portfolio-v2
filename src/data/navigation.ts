@@ -3,24 +3,25 @@ import type { NavItem } from "@/types";
 /** Header links. */
 export const navItems: NavItem[] = [
   { label: "Skills", href: "/#skills", sectionId: "skills" },
+  { label: "Support", href: "/#support", sectionId: "support" },
   { label: "Journey", href: "/#journey", sectionId: "journey" },
   { label: "Work", href: "/#work", sectionId: "work", page: "/projects" },
-  { label: "AI", href: "/#ai", sectionId: "ai" },
   { label: "Writing", href: "/blog" },
   { label: "Résumé", href: "/resume" },
 ];
 
-/** The nine home chapters, in order. Labels render as "[ 02 / 09 ] SKILLS". */
+/** The ten home chapters, in order. Labels render as "[ 02 / 10 ] SKILLS". */
 export const homeSections = [
   { id: "hero", number: "01", label: "Manifest" },
   { id: "skills", number: "02", label: "Skills" },
-  { id: "journey", number: "03", label: "Journey" },
-  { id: "work", number: "04", label: "Projects" },
-  { id: "after-code", number: "05", label: "After code" },
-  { id: "ai", number: "06", label: "AI-native" },
-  { id: "process", number: "07", label: "Process" },
-  { id: "principles", number: "08", label: "Principles" },
-  { id: "contact", number: "09", label: "Contact" },
+  { id: "support", number: "03", label: "Support" },
+  { id: "journey", number: "04", label: "Journey" },
+  { id: "work", number: "05", label: "Projects" },
+  { id: "after-code", number: "06", label: "After code" },
+  { id: "ai", number: "07", label: "AI-native" },
+  { id: "process", number: "08", label: "Process" },
+  { id: "principles", number: "09", label: "Principles" },
+  { id: "contact", number: "10", label: "Contact" },
 ] as const;
 
 export type HomeSectionId = (typeof homeSections)[number]["id"];

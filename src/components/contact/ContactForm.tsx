@@ -1,7 +1,8 @@
 "use client";
 
-import { Loader2, Send } from "lucide-react";
-import { useRef, useState } from "react";
+import { Loader2, Mail, Send } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { SocialIcon } from "@/components/ui/SocialIcon";
 import { profile } from "@/data/profile";
 import { useMounted } from "@/hooks/useMounted";
 import { CONTACT_LIMITS, EMAIL_PATTERN } from "@/lib/contact-limits";
@@ -13,6 +14,26 @@ type Fields = { name: string; email: string; subject: string; message: string };
 type Errors = Partial<Record<keyof Fields, string>>;
 
 const EMPTY: Fields = { name: "", email: "", subject: "", message: "" };
+
+/** mailto: links get unreliable past about 2,000 characters. */
+const MAILTO_BODY_MAX = 1800;
+
+/** The visitor's message, ready to send another way if the form can't. */
+function fallbackLinks(values: Fields) {
+  const signature = values.name.trim()
+    ? `\n\n— ${values.name.trim()}${values.email.trim() ? ` (${values.email.trim()})` : ""}`
+    : "";
+  const message = values.message.trim();
+  const body =
+    message.length + signature.length > MAILTO_BODY_MAX
+      ? `${message.slice(0, MAILTO_BODY_MAX - signature.length - 1)}…${signature}`
+      : `${message}${signature}`;
+  const subject = values.subject.trim() || `Message from ${values.name.trim() || "your portfolio"}`;
+  return {
+    email: `mailto:${profile.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`,
+    whatsapp: `https://wa.me/${profile.phoneRaw}?text=${encodeURIComponent(`${subject}\n\n${body}`)}`,
+  };
+}
 
 function validate(values: Fields): Errors {
   const errors: Errors = {};
@@ -28,6 +49,10 @@ function validate(values: Fields): Errors {
  * Checks the fields itself, with friendlier messages than the browser's. The
  * browser's own checks stay on as a backup until this code is running. And
  * because the form uses POST, a message can never end up in the address bar.
+ *
+ * Sends through the site's own Node.js API (app/api/contact, Gmail SMTP). If
+ * that fails, the message is never lost: the form keeps it and offers it as a
+ * ready-to-send email or WhatsApp message instead.
  */
 export function ContactForm() {
   const form = useRef<HTMLFormElement>(null);
@@ -37,6 +62,21 @@ export function ContactForm() {
   const [status, setStatus] = useState<Status>("idle");
   /** Hidden field bots fill in and humans never see. */
   const [honeypot, setHoneypot] = useState("");
+  /** The server couldn't send it: offer email and WhatsApp instead. */
+  const [fallback, setFallback] = useState(false);
+
+  // A form posted before this script loaded comes back as /contact?sent=1 or ?failed=1.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const sent = params.has("sent");
+    const failed = params.has("failed");
+    if (!sent && !failed) return;
+    window.history.replaceState(null, "", `${window.location.pathname}${window.location.hash}`);
+    if (sent) toast("Message sent — I'll reply within a day.", "success");
+    // Reading the address on mount is the point here: it only exists after a reload.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    else setFallback(true);
+  }, []);
 
   const update = (key: keyof Fields) => (
     event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -60,6 +100,7 @@ export function ContactForm() {
     }
 
     setStatus("sending");
+    setFallback(false);
     try {
       const response = await fetch("/api/contact", {
         method: "POST",
@@ -68,7 +109,15 @@ export function ContactForm() {
       });
 
       const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.error ?? "Request failed");
+      if (!response.ok) {
+        if (response.status >= 500 || payload.fallback) {
+          // Not the visitor's fault. Keep what they wrote and offer another way.
+          setStatus("idle");
+          setFallback(true);
+          return;
+        }
+        throw new Error(payload.error ?? "Request failed");
+      }
 
       setStatus("sent");
       setValues(EMPTY);
@@ -76,6 +125,11 @@ export function ContactForm() {
       setTimeout(() => setStatus("idle"), 6000);
     } catch (error) {
       setStatus("idle");
+      if (error instanceof TypeError) {
+        // The request never arrived (offline, blocked): same answer as a server failure.
+        setFallback(true);
+        return;
+      }
       void notify(
         "error",
         error instanceof Error && error.message !== "Request failed"
@@ -86,10 +140,13 @@ export function ContactForm() {
   };
 
   const disabled = status !== "idle";
+  const links = fallbackLinks(values);
+  const hasMessage = values.message.trim().length > 0;
 
   return (
     <form
       ref={form}
+      id="contact-form"
       method="post"
       action="/api/contact"
       onSubmit={onSubmit}
@@ -143,7 +200,7 @@ export function ContactForm() {
           value={values.subject}
           onChange={update("subject")}
           disabled={disabled}
-          placeholder="MERN role at …"
+          placeholder="Full Stack role at …"
         />
       </div>
 
@@ -186,6 +243,38 @@ export function ContactForm() {
         {status === "sent" ? "Message sent ✓" : status === "sending" ? "Sending…" : "Send message"}
         {status === "idle" && <Send className="h-4 w-4" aria-hidden="true" />}
       </button>
+
+      {fallback && (
+        <div role="alert" className="mt-6 rounded-xl border border-danger/40 bg-danger/[0.06] p-4 md:p-5">
+          <p className="text-small text-fg">
+            The form couldn&apos;t send {hasMessage ? "your message" : "that"} just now.{" "}
+            {hasMessage
+              ? "It's still here. Send it straight to me instead, already written:"
+              : "Please reach me directly instead:"}
+          </p>
+          <div className="mt-4 flex flex-wrap gap-2.5">
+            <a
+              href={hasMessage ? links.email : `mailto:${profile.email}`}
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-fg px-5 text-small font-medium text-ink transition-opacity hover:opacity-90"
+            >
+              <Mail className="h-4 w-4" aria-hidden="true" />
+              {hasMessage ? "Email this message" : "Email me"}
+            </a>
+            <a
+              href={hasMessage ? links.whatsapp : `https://wa.me/${profile.phoneRaw}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line-strong px-5 text-small text-fg transition-colors hover:border-fg/40"
+            >
+              <SocialIcon icon="whatsapp" className="h-4 w-4" />
+              WhatsApp
+            </a>
+          </div>
+          <p className="mt-3 text-xs text-muted">
+            Or write to <span className="text-fg">{profile.email}</span> · {profile.phone}
+          </p>
+        </div>
+      )}
 
       <p aria-live="polite" className="sr-only">
         {status === "sent" ? "Your message was sent successfully." : ""}
